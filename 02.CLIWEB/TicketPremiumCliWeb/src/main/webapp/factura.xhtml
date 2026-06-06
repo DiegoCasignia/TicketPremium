@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+    <title>Factura - TicketPremium</title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+    <ui:include src="/templates/cabecera.xhtml"/>
+    
+    <div class="container">
+        <div class="factura" rendered="#{compraBean.mostrarFactura}">
+            <div class="factura-header">
+                <h1>FACTURA DE COMPRA</h1>
+                <div class="factura-info">
+                    <p><strong>Nº Factura:</strong> #{compraBean.factura.numeroFactura}</p>
+                    <p><strong>Fecha:</strong> #{compraBean.factura.fechaEmision}</p>
+                    <p><strong>Partido:</strong> #{compraBean.factura.partido}</p>
+                </div>
+            </div>
+            
+            <table class="factura-detalle">
+                <thead>
+                    <tr>
+                        <th>Localidad</th>
+                        <th>Cantidad</th>
+                        <th>P. Unitario</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ui:repeat value="#{compraBean.factura.detallesFactura}" var="detalle">
+                        <tr>
+                            <td>#{detalle.localidad}</td>
+                            <td class="text-center">#{detalle.cantidad}</td>
+                            <td class="text-right">
+                                <h:outputText value="#{detalle.precioUnitario}">
+                                    <f:convertNumber type="currency" currencySymbol="$"/>
+                                </h:outputText>
+                            </td>
+                            <td class="text-right">
+                                <h:outputText value="#{detalle.subtotal}">
+                                    <f:convertNumber type="currency" currencySymbol="$"/>
+                                </h:outputText>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-right"><strong>Subtotal:</strong></td>
+                        <td class="text-right">
+                            <h:outputText value="#{compraBean.factura.subtotal}">
+                                <f:convertNumber type="currency" currencySymbol="$"/>
+                            </h:outputText>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-right"><strong>IVA (12%):</strong></td>
+                        <td class="text-right">
+                            <h:outputText value="#{compraBean.factura.iva}">
+                                <f:convertNumber type="currency" currencySymbol="$"/>
+                            </h:outputText>
+                        </td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="3" class="text-right"><strong>TOTAL:</strong></td>
+                        <td class="text-right">
+                            <strong>
+                                <h:outputText value="#{compraBean.factura.total}">
+                                    <f:convertNumber type="currency" currencySymbol="$"/>
+                                </h:outputText>
+                            </strong>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+            
+            <div class="factura-footer">
+                <p>¡Gracias por su compra!</p>
+            </div>
+        </div>
+        
+        <div class="factura-acciones">
+            <h:link outcome="/partidos.xhtml" styleClass="btn btn-primary">
+                ← Volver a Partidos
+            </h:link>
+            <h:link outcome="/comprar.xhtml" styleClass="btn btn-secondary">
+                Nueva Compra
+            </h:link>
+        </div>
+    </div>
+    
+    <ui:include src="/templates/pie.xhtml"/>
+</h:body>
+</html>

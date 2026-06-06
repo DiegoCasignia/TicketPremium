@@ -1,0 +1,74 @@
+package com.monster.modelo;
+
+/**
+ *
+ * @author DiegoCasignia
+ */
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Modelo de solicitud de compra.
+ */
+public class CompraRequest implements Serializable {
+    
+    private Integer codigoPartido;
+    private List<DetalleCompra> detalles;
+    
+    public CompraRequest() {
+        this.detalles = new ArrayList<>();
+    }
+    
+    public Integer getCodigoPartido() {
+        return codigoPartido;
+    }
+    
+    public void setCodigoPartido(Integer codigoPartido) {
+        this.codigoPartido = codigoPartido;
+    }
+    
+    public List<DetalleCompra> getDetalles() {
+        if (detalles == null) {
+            detalles = new ArrayList<>();
+        }
+        return detalles;
+    }
+    
+    public void setDetalles(List<DetalleCompra> detalles) {
+        this.detalles = detalles;
+    }
+    
+    /**
+     * Clase interna para detalle de compra
+     */
+    public static class DetalleCompra implements Serializable {
+        private String codigoLocalidad;
+        private Integer cantidad;
+        
+        public DetalleCompra() {
+        }
+        
+        public DetalleCompra(String codigoLocalidad, Integer cantidad) {
+            this.codigoLocalidad = codigoLocalidad;
+            this.cantidad = cantidad;
+        }
+        
+        public String getCodigoLocalidad() {
+            return codigoLocalidad;
+        }
+        
+        public void setCodigoLocalidad(String codigoLocalidad) {
+            this.codigoLocalidad = codigoLocalidad;
+        }
+        
+        public Integer getCantidad() {
+            return cantidad;
+        }
+        
+        public void setCantidad(Integer cantidad) {
+            this.cantidad = cantidad;
+        }
+    }
+}

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+    <title>Partidos Disponibles - TicketPremium</title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+    <ui:include src="/templates/cabecera.xhtml"/>
+    
+    <div class="container">
+        <h2>Partidos de Fútbol Disponibles</h2>
+        
+        <h:form id="formPartidos">
+            <h:commandButton value="⟳ Actualizar Lista" 
+                           action="#{partidosBean.cargarPartidos()}" 
+                           styleClass="btn btn-primary">
+                <f:ajax execute="@form" render="tablaPartidos mensajes"/>
+            </h:commandButton>
+        </h:form>
+        
+        <h:messages id="mensajes" styleClass="mensajes"/>
+        
+        <h:form id="formTabla">
+            <div class="table-container">
+                <h:dataTable id="tablaPartidos" 
+                           value="#{partidosBean.partidos}" 
+                           var="partido"
+                           styleClass="tabla-partidos"
+                           rowClasses="fila-par,fila-impar"
+                           headerClass="cabecera-tabla">
+                    
+                    <h:column>
+                        <f:facet name="header">Partido</f:facet>
+                        <span class="vs-text">
+                            #{partido.equipoLocal} vs #{partido.equipoVisitante}
+                        </span>
+                    </h:column>
+                    
+                    <h:column>
+                        <f:facet name="header">Fecha</f:facet>
+                        #{partido.fechaStr}
+                    </h:column>
+                    
+                    <h:column>
+                        <f:facet name="header">Lugar</f:facet>
+                        #{partido.lugar}
+                    </h:column>
+                    
+                    <h:column>
+                        <f:facet name="header">Acción</f:facet>
+                        <h:commandButton value="Seleccionar" 
+                                       action="#{partidosBean.seleccionarPartido(partido)}"
+                                       styleClass="btn btn-small btn-success"/>
+                    </h:column>
+                </h:dataTable>
+            </div>
+            
+            <h:outputText value="No hay partidos disponibles." 
+                         rendered="#{empty partidosBean.partidos}"
+                         styleClass="text-center"/>
+        </h:form>
+    </div>
+    
+    <ui:include src="/templates/pie.xhtml"/>
+</h:body>
+</html>

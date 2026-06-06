@@ -1,0 +1,117 @@
+# Compiled class files
+*.class
+
+# Log files
+*.log
+*.logs
+
+# Package files
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.vscode/
+.metadata/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+**/gradle/
+**/gradlew
+**/gradlew.bat
+build/
+!gradle-wrapper.jar
+gradle-app.setting
+**/build/
+**/out/
+gradle.properties
+
+# Gradle specific for subprojects
+**/bin/
+**/build/
+**/out/
+
+# Node.js / frontend (if any client uses npm/yarn)
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Environment & Config
+*.properties
+*.secret
+*.key
+*.p12
+*.jks
+application-*.properties
+application-*.yml
+.env
+.env.local
+.env.*.local
+
+# Temp files
+*.tmp
+*.temp
+*.cache
+*.bak
+*.orig
+*.rej
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Docker (if using containers)
+*.pid
+docker-compose.override.yml
+.dockerignore
+
+# Testing
+coverage/
+.nyc_output/
+jacoco.exec
+test-output/
+
+# Backup files
+*.backup
+*.old
+
+# Secret files (never commit!)
+secrets/
+credentials/
+*.pem
+*.crt
+*.key
+*.keystore
+*.truststore

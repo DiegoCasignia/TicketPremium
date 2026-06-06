@@ -1,0 +1,81 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
+package com.monster.modelo;
+
+/**
+ *
+ * @author DiegoCasignia
+ */
+
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlType;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+@XmlRootElement
+@XmlType(propOrder = {"codigoPartido", "detalles"})
+public class CompraRequest implements Serializable {
+    
+    private Integer codigoPartido;
+    private List<DetalleCompraRequest> detalles;
+    
+    public CompraRequest() {
+        this.detalles = new ArrayList<>();
+    }
+    
+    public Integer getCodigoPartido() {
+        return codigoPartido;
+    }
+    
+    public void setCodigoPartido(Integer codigoPartido) {
+        this.codigoPartido = codigoPartido;
+    }
+    
+    public List<DetalleCompraRequest> getDetalles() {
+        if (detalles == null) {
+            detalles = new ArrayList<>();
+        }
+        return detalles;
+    }
+    
+    public void setDetalles(List<DetalleCompraRequest> detalles) {
+        this.detalles = detalles;
+    }
+    
+    /**
+     * Clase interna para los detalles de la solicitud de compra
+     */
+    @XmlType(propOrder = {"codigoLocalidad", "cantidad"})
+    public static class DetalleCompraRequest implements Serializable {
+        private String codigoLocalidad;
+        private Integer cantidad;
+        
+        public DetalleCompraRequest() {
+        }
+        
+        public DetalleCompraRequest(String codigoLocalidad, Integer cantidad) {
+            this.codigoLocalidad = codigoLocalidad;
+            this.cantidad = cantidad;
+        }
+        
+        public String getCodigoLocalidad() {
+            return codigoLocalidad;
+        }
+        
+        public void setCodigoLocalidad(String codigoLocalidad) {
+            this.codigoLocalidad = codigoLocalidad;
+        }
+        
+        public Integer getCantidad() {
+            return cantidad;
+        }
+        
+        public void setCantidad(Integer cantidad) {
+            this.cantidad = cantidad;
+        }
+    }
+}

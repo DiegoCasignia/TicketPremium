@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+    <title>Comprar Boletos - TicketPremium</title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+    <ui:include src="/templates/cabecera.xhtml"/>
+    
+    <div class="container">
+        <!-- Cargar partido al entrar -->
+        <f:metadata>
+            <f:viewAction action="#{compraBean.cargarPartido()}"/>
+        </f:metadata>
+        
+        <h2>Comprar Boletos</h2>
+        
+        <h:panelGroup rendered="#{compraBean.partido != null}">
+            <div class="info-partido">
+                <h3>#{compraBean.partido.equipoLocal} vs #{compraBean.partido.equipoVisitante}</h3>
+                <p>📅 #{compraBean.partido.fechaStr} | 📍 #{compraBean.partido.lugar}</p>
+            </div>
+        </h:panelGroup>
+        
+        <h:messages styleClass="mensajes"/>
+        
+        <div class="dos-columnas">
+            <!-- Columna izquierda: Localidades -->
+            <div class="columna">
+                <h3>Localidades Disponibles</h3>
+                
+                <h:form id="formLocalidades">
+                    <h:commandButton value="⟳ Actualizar" 
+                                   action="#{compraBean.cargarLocalidades()}" 
+                                   styleClass="btn btn-small">
+                        <f:ajax execute="@form" render="tablaLocalidades"/>
+                    </h:commandButton>
+                </h:form>
+                
+                <h:form id="formAgregar">
+                    <div class="table-container">
+                        <h:dataTable id="tablaLocalidades" 
+                                   value="#{compraBean.localidades}" 
+                                   var="loc"
+                                   styleClass="tabla-localidades">
+                            <h:column>
+                                <f:facet name="header">Localidad</f:facet>
+                                #{loc.codigoLocalidad}
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">Precio</f:facet>
+                                <h:outputText value="#{loc.precio}">
+                                    <f:convertNumber type="currency" currencySymbol="$"/>
+                                </h:outputText>
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">Disponibles</f:facet>
+                                #{loc.disponibilidad}
+                            </h:column>
+                        </h:dataTable>
+                    </div>
+                    
+                    <div class="agregar-carrito">
+                        <h:selectOneMenu value="#{compraBean.localidadSeleccionada}" 
+                                        styleClass="select-localidad">
+                            <f:selectItem itemValue="" itemLabel="-- Seleccione --"/>
+                            <f:selectItems value="#{compraBean.localidades}" 
+                                         var="l" 
+                                         itemValue="#{l.codigoLocalidad}" 
+                                         itemLabel="#{l.codigoLocalidad}"/>
+                        </h:selectOneMenu>
+                        
+                        <h:inputText value="#{compraBean.cantidad}" 
+                                    styleClass="input-cantidad" 
+                                    size="3"/>
+                        
+                        <h:commandButton value="Agregar al Carrito →" 
+                                       action="#{compraBean.agregarAlCarrito()}"
+                                       styleClass="btn btn-success">
+                            <f:ajax execute="@form" render="carrito totales mensajes"/>
+                        </h:commandButton>
+                    </div>
+                </h:form>
+            </div>
+            
+            <!-- Columna derecha: Carrito -->
+            <div class="columna">
+                <h3>Carrito de Compras</h3>
+                
+                <h:form id="formCarrito">
+                    <div id="carrito" class="carrito">
+                        <h:dataTable value="#{compraBean.itemsCarrito}" 
+                                   var="item"
+                                   styleClass="tabla-carrito"
+                                   rendered="#{not empty compraBean.itemsCarrito}">
+                            <h:column>#{item.localidad}</h:column>
+                            <h:column>#{item.cantidad} x</h:column>
+                            <h:column>
+                                <h:outputText value="#{item.precioUnitario}">
+                                    <f:convertNumber type="currency" currencySymbol="$"/>
+                                </h:outputText>
+                            </h:column>
+                            <h:column>
+                                <h:outputText value="#{item.subtotal}">
+                                    <f:convertNumber type="currency" currencySymbol="$"/>
+                                </h:outputText>
+                            </h:column>
+                            <h:column>
+                                <h:commandButton value="✕" 
+                                               action="#{compraBean.eliminarDelCarrito(item)}"
+                                               styleClass="btn btn-danger btn-small">
+                                    <f:ajax execute="@this" render="carrito totales mensajes"/>
+                                </h:commandButton>
+                            </h:column>
+                        </h:dataTable>
+                        
+                        <h:outputText value="Carrito vacío" 
+                                     rendered="#{empty compraBean.itemsCarrito}"
+                                     styleClass="text-center"/>
+                    </div>
+                    
+                    <!-- Totales -->
+                    <div id="totales" class="totales">
+                        <table>
+                            <tr>
+                                <td>Subtotal:</td>
+                                <td class="text-right">
+                                    <h:outputText value="#{compraBean.subtotal}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>IVA (12%):</td>
+                                <td class="text-right">
+                                    <h:outputText value="#{compraBean.iva}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>TOTAL:</strong></td>
+                                <td class="text-right">
+                                    <strong>
+                                        <h:outputText value="#{compraBean.total}">
+                                            <f:convertNumber type="currency" currencySymbol="$"/>
+                                        </h:outputText>
+                                    </strong>
+                                </td>
+                            </tr>
+                        </table>
+                        
+                        <h:commandButton value="✓ CONFIRMAR COMPRA" 
+                                       action="#{compraBean.confirmarCompra()}"
+                                       styleClass="btn btn-primary btn-block"
+                                       rendered="#{not empty compraBean.itemsCarrito}"/>
+                    </div>
+                </h:form>
+            </div>
+        </div>
+        
+        <h:link outcome="/partidos.xhtml" styleClass="btn btn-secondary">
+            ← Volver a Partidos
+        </h:link>
+    </div>
+    
+    <ui:include src="/templates/pie.xhtml"/>
+</h:body>
+</html>

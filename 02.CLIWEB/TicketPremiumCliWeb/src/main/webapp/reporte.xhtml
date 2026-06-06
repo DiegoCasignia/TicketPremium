@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<h:head>
+    <title>Reporte de Ventas - TicketPremium</title>
+    <h:outputStylesheet library="css" name="estilo.css"/>
+</h:head>
+
+<h:body>
+    <ui:include src="/templates/cabecera.xhtml"/>
+    
+    <div class="container">
+        <h2>Reporte de Ventas por Partido</h2>
+        
+        <h:messages styleClass="mensajes"/>
+        
+        <h:form id="formReporte">
+            <div class="buscar-partido">
+                <h:outputLabel value="Código del Partido:" for="codigo"/>
+                <h:inputText id="codigo" value="#{reporteBean.codigoPartido}" 
+                           styleClass="input-codigo"/>
+                <h:commandButton value="Generar Reporte" 
+                               action="#{reporteBean.generarReporte()}"
+                               styleClass="btn btn-primary">
+                    <f:ajax execute="@form" render="reportePanel mensajes"/>
+                </h:commandButton>
+                <h:commandButton value="Ver Partidos" 
+                               action="#{reporteBean.cargarPartidosParaReporte()}"
+                               styleClass="btn btn-secondary">
+                    <f:ajax execute="@this" render="listaPartidos"/>
+                </h:commandButton>
+            </div>
+        </h:form>
+        
+        <!-- Lista de partidos para referencia -->
+        <h:panelGroup id="listaPartidos">
+            <div class="partidos-referencia" 
+                 rendered="#{not empty reporteBean.partidosDisponibles}">
+                <h4>Códigos de partidos:</h4>
+                <ul>
+                    <ui:repeat value="#{reporteBean.partidosDisponibles}" var="p">
+                        <li>
+                            <strong>#{p.codigo}</strong> - #{p.equipoLocal} vs #{p.equipoVisitante} (#{p.fechaStr})
+                        </li>
+                    </ui:repeat>
+                </ul>
+            </div>
+        </h:panelGroup>
+        
+        <!-- Reporte -->
+        <h:panelGroup id="reportePanel">
+            <div class="reporte" rendered="#{reporteBean.reporte != null}">
+                <div class="reporte-header">
+                    <h3>Resumen de Ventas</h3>
+                    <p><strong>Partido:</strong> #{reporteBean.reporte.partido}</p>
+                    <p><strong>Fecha:</strong> #{reporteBean.reporte.fecha}</p>
+                </div>
+                
+                <table class="reporte-tabla">
+                    <thead>
+                        <tr>
+                            <th>Localidad</th>
+                            <th>Vendidos</th>
+                            <th>Total Recaudado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{reporteBean.reporte.resumenLocalidades}" var="resumen">
+                            <tr>
+                                <td>#{resumen.localidad}</td>
+                                <td class="text-center">#{resumen.vendidos}</td>
+                                <td class="text-right">
+                                    <h:outputText value="#{resumen.totalRecaudado}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td><strong>TOTAL</strong></td>
+                            <td class="text-center">
+                                <strong>#{reporteBean.reporte.totalVendidos}</strong>
+                            </td>
+                            <td class="text-right">
+                                <strong>
+                                    <h:outputText value="#{reporteBean.reporte.totalRecaudado}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </strong>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </h:panelGroup>
+    </div>
+    
+    <ui:include src="/templates/pie.xhtml"/>
+</h:body>
+</html>
