@@ -282,6 +282,7 @@ public class FederacionServiceClient {
                 = new com.monster.modelo.LocalidadPartido();
 
         localidad.setCodigoLocalidad(localidadWS.getCodigoLocalidad());
+        localidad.setIdLocalidad(localidadWS.getIdLocalidad());
         localidad.setDisponibilidad(localidadWS.getDisponibilidad());
         localidad.setPrecio(localidadWS.getPrecio());
 

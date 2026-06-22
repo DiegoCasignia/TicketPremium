@@ -79,6 +79,10 @@
                         
                         <!-- Asientos grid: Mapa interactivo del estadio -->
                         <h:panelGroup id="asientosContenedor" layout="block" styleClass="asientos-grid">
+                            <div style="font-size:11px;color:#666;margin:4px 0;padding:4px;background:#fff3e0;border-radius:4px;">
+                                Loc: <strong>#{compraBean.localidadSeleccionada}</strong> | 
+                                Asientos: <strong>#{compraBean.asientosDisponibles.size()}</strong>
+                            </div>
                             <ui:fragment rendered="#{not empty compraBean.asientosDisponibles}">
                                 <div class="mapa-estadio">
                                     <div class="cancha">CANCHA</div>

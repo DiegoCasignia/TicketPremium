@@ -12,7 +12,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @XmlRootElement
-@XmlType(propOrder = {"codigoLocalidad", "cantidad", "precioUnitario", "subtotalLinea"})
+@XmlType(propOrder = {"codigoLocalidad", "cantidad", "precioUnitario", "subtotalLinea", "asientos"})
 public class DetalleCompra implements Serializable {
     
     private Integer idDetalle;
