@@ -49,10 +49,11 @@ public class CompraRequest implements Serializable {
     /**
      * Clase interna para los detalles de la solicitud de compra
      */
-    @XmlType(propOrder = {"codigoLocalidad", "cantidad"})
+    @XmlType(propOrder = {"codigoLocalidad", "cantidad", "asientos"})
     public static class DetalleCompraRequest implements Serializable {
         private String codigoLocalidad;
         private Integer cantidad;
+        private String asientos;
         
         public DetalleCompraRequest() {
         }
@@ -60,6 +61,12 @@ public class CompraRequest implements Serializable {
         public DetalleCompraRequest(String codigoLocalidad, Integer cantidad) {
             this.codigoLocalidad = codigoLocalidad;
             this.cantidad = cantidad;
+        }
+        
+        public DetalleCompraRequest(String codigoLocalidad, Integer cantidad, String asientos) {
+            this.codigoLocalidad = codigoLocalidad;
+            this.cantidad = cantidad;
+            this.asientos = asientos;
         }
         
         public String getCodigoLocalidad() {
@@ -76,6 +83,14 @@ public class CompraRequest implements Serializable {
         
         public void setCantidad(Integer cantidad) {
             this.cantidad = cantidad;
+        }
+        
+        public String getAsientos() {
+            return asientos;
+        }
+        
+        public void setAsientos(String asientos) {
+            this.asientos = asientos;
         }
     }
 }

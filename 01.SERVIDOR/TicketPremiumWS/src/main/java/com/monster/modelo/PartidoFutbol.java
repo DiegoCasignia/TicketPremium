@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @XmlRootElement
-@XmlType(propOrder = {"codigo", "equipoLocal", "equipoVisitante", "fechaFormateada", "lugar"})
+@XmlType(propOrder = {"codigo", "equipoLocal", "equipoVisitante", "fechaFormateada", "lugar", "idEstadio"})
 public class PartidoFutbol implements Serializable {
     
     private Integer codigo;
@@ -23,6 +23,7 @@ public class PartidoFutbol implements Serializable {
     private String equipoVisitante;
     private LocalDateTime fecha;
     private String lugar;
+    private Integer idEstadio;
     private List<LocalidadPartido> localidades;
     
     private static final DateTimeFormatter FORMATTER = 
@@ -91,6 +92,14 @@ public class PartidoFutbol implements Serializable {
     
     public void setLugar(String lugar) {
         this.lugar = lugar;
+    }
+    
+    public Integer getIdEstadio() {
+        return idEstadio;
+    }
+    
+    public void setIdEstadio(Integer idEstadio) {
+        this.idEstadio = idEstadio;
     }
     
     @XmlTransient

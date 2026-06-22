@@ -28,6 +28,7 @@
                 <thead>
                     <tr>
                         <th>Localidad</th>
+                        <th>Asiento</th>
                         <th>Cantidad</th>
                         <th>P. Unitario</th>
                         <th>Subtotal</th>
@@ -37,6 +38,7 @@
                     <ui:repeat value="#{compraBean.factura.detallesFactura}" var="detalle">
                         <tr>
                             <td>#{detalle.localidad}</td>
+                            <td>#{detalle.asientos}</td>
                             <td class="text-center">#{detalle.cantidad}</td>
                             <td class="text-right">
                                 <h:outputText value="#{detalle.precioUnitario}">
@@ -53,7 +55,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="3" class="text-right"><strong>Subtotal:</strong></td>
+                        <td colspan="4" class="text-right"><strong>Subtotal:</strong></td>
                         <td class="text-right">
                             <h:outputText value="#{compraBean.factura.subtotal}">
                                 <f:convertNumber type="currency" currencySymbol="$"/>
@@ -61,7 +63,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="3" class="text-right"><strong>IVA (12%):</strong></td>
+                        <td colspan="4" class="text-right"><strong>IVA (12%):</strong></td>
                         <td class="text-right">
                             <h:outputText value="#{compraBean.factura.iva}">
                                 <f:convertNumber type="currency" currencySymbol="$"/>
@@ -69,7 +71,7 @@
                         </td>
                     </tr>
                     <tr class="total-row">
-                        <td colspan="3" class="text-right"><strong>TOTAL:</strong></td>
+                        <td colspan="4" class="text-right"><strong>TOTAL:</strong></td>
                         <td class="text-right">
                             <strong>
                                 <h:outputText value="#{compraBean.factura.total}">

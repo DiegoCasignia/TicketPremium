@@ -46,6 +46,7 @@ public class CompraRequest implements Serializable {
     public static class DetalleCompra implements Serializable {
         private String codigoLocalidad;
         private Integer cantidad;
+        private String asientoNumero;
         
         public DetalleCompra() {
         }
@@ -53,6 +54,12 @@ public class CompraRequest implements Serializable {
         public DetalleCompra(String codigoLocalidad, Integer cantidad) {
             this.codigoLocalidad = codigoLocalidad;
             this.cantidad = cantidad;
+        }
+        
+        public DetalleCompra(String codigoLocalidad, Integer cantidad, String asientoNumero) {
+            this.codigoLocalidad = codigoLocalidad;
+            this.cantidad = cantidad;
+            this.asientoNumero = asientoNumero;
         }
         
         public String getCodigoLocalidad() {
@@ -69,6 +76,14 @@ public class CompraRequest implements Serializable {
         
         public void setCantidad(Integer cantidad) {
             this.cantidad = cantidad;
+        }
+        
+        public String getAsientoNumero() {
+            return asientoNumero;
+        }
+        
+        public void setAsientoNumero(String asientoNumero) {
+            this.asientoNumero = asientoNumero;
         }
     }
 }

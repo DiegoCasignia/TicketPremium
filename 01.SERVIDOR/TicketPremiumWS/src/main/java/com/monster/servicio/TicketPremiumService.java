@@ -1,18 +1,17 @@
 package com.monster.servicio;
 
-/**
- *
- * @author DiegoCasignia
- */
-
 import com.monster.excepcion.CompraException;
 import com.monster.excepcion.PartidoNoEncontradoException;
 import com.monster.excepcion.SinDisponibilidadException;
+import com.monster.modelo.Asiento;
 import com.monster.modelo.CompraRequest;
+import com.monster.modelo.Estadio;
 import com.monster.modelo.Factura;
+import com.monster.modelo.Localidad;
 import com.monster.modelo.LocalidadPartido;
 import com.monster.modelo.PartidoFutbol;
 import com.monster.modelo.ReporteVentas;
+import com.monster.modelo.Usuario;
 import jakarta.jws.WebMethod;
 import jakarta.jws.WebParam;
 import jakarta.jws.WebResult;
@@ -24,32 +23,18 @@ import java.util.List;
     name = "TicketPremiumService"
 )
 public interface TicketPremiumService {
-    
-    /**
-     * Consulta los partidos de fútbol disponibles.
-     * Internamente consume el WS de Federación.
-     */
+
+    // ========== EXISTENTES ==========
     @WebMethod(operationName = "consultarPartidosDisponibles")
     @WebResult(name = "partido")
     List<PartidoFutbol> consultarPartidosDisponibles();
-    
-    /**
-     * Consulta las localidades disponibles para un partido.
-     * Solo retorna localidades con disponibilidad > 0.
-     */
+
     @WebMethod(operationName = "consultarLocalidades")
     @WebResult(name = "localidad")
     List<LocalidadPartido> consultarLocalidades(
         @WebParam(name = "codigoPartido") Integer codigoPartido)
         throws PartidoNoEncontradoException;
-    
-    /**
-     * Procesa la compra de boletos:
-     * 1. Valida disponibilidad
-     * 2. Decrementa disponibilidad en Federación
-     * 3. Registra compra en BD propia
-     * 4. Genera factura con IVA
-     */
+
     @WebMethod(operationName = "comprarBoletos")
     @WebResult(name = "factura")
     Factura comprarBoletos(
@@ -57,20 +42,129 @@ public interface TicketPremiumService {
         throws PartidoNoEncontradoException, 
                SinDisponibilidadException, 
                CompraException;
-    
-    /**
-     * Genera reporte de ventas resumido para un partido
-     */
+
     @WebMethod(operationName = "generarReporteVentas")
     @WebResult(name = "reporteVentas")
     ReporteVentas generarReporteVentas(
         @WebParam(name = "codigoPartido") Integer codigoPartido)
         throws PartidoNoEncontradoException;
-    
-    /**
-     * Consulta el historial de todas las compras realizadas
-     */
+
     @WebMethod(operationName = "consultarHistorialCompras")
     @WebResult(name = "compra")
     List<com.monster.modelo.Compra> consultarHistorialCompras();
+
+    // ========== PARTIDOS CRUD ==========
+    @WebMethod(operationName = "consultarTodosLosPartidos")
+    @WebResult(name = "partido")
+    List<PartidoFutbol> consultarTodosLosPartidos();
+
+    @WebMethod(operationName = "consultarPartido")
+    @WebResult(name = "partido")
+    PartidoFutbol consultarPartido(
+        @WebParam(name = "codigoPartido") Integer codigoPartido)
+        throws PartidoNoEncontradoException;
+
+    @WebMethod(operationName = "insertarPartido")
+    @WebResult(name = "partido")
+    PartidoFutbol insertarPartido(
+        @WebParam(name = "partido") PartidoFutbol partido);
+
+    @WebMethod(operationName = "actualizarPartido")
+    @WebResult(name = "resultado")
+    boolean actualizarPartido(
+        @WebParam(name = "partido") PartidoFutbol partido)
+        throws PartidoNoEncontradoException;
+
+    @WebMethod(operationName = "eliminarPartido")
+    @WebResult(name = "resultado")
+    boolean eliminarPartido(
+        @WebParam(name = "codigoPartido") Integer codigoPartido)
+        throws PartidoNoEncontradoException;
+
+    // ========== ESTADIOS CRUD ==========
+    @WebMethod(operationName = "consultarEstadios")
+    @WebResult(name = "estadio")
+    List<Estadio> consultarEstadios();
+
+    @WebMethod(operationName = "consultarEstadio")
+    @WebResult(name = "estadio")
+    Estadio consultarEstadio(
+        @WebParam(name = "idEstadio") Integer idEstadio);
+
+    @WebMethod(operationName = "insertarEstadio")
+    @WebResult(name = "estadio")
+    Estadio insertarEstadio(
+        @WebParam(name = "estadio") Estadio estadio);
+
+    @WebMethod(operationName = "actualizarEstadio")
+    @WebResult(name = "resultado")
+    boolean actualizarEstadio(
+        @WebParam(name = "estadio") Estadio estadio);
+
+    @WebMethod(operationName = "eliminarEstadio")
+    @WebResult(name = "resultado")
+    boolean eliminarEstadio(
+        @WebParam(name = "idEstadio") Integer idEstadio);
+
+    // ========== LOCALIDADES POR ESTADIO CRUD ==========
+    @WebMethod(operationName = "consultarLocalidadesPorEstadio")
+    @WebResult(name = "localidad")
+    List<Localidad> consultarLocalidadesPorEstadio(
+        @WebParam(name = "idEstadio") Integer idEstadio);
+
+    @WebMethod(operationName = "insertarLocalidad")
+    @WebResult(name = "localidad")
+    Localidad insertarLocalidad(
+        @WebParam(name = "localidad") Localidad localidad);
+
+    @WebMethod(operationName = "actualizarLocalidad")
+    @WebResult(name = "resultado")
+    boolean actualizarLocalidad(
+        @WebParam(name = "localidad") Localidad localidad);
+
+    @WebMethod(operationName = "eliminarLocalidad")
+    @WebResult(name = "resultado")
+    boolean eliminarLocalidad(
+        @WebParam(name = "idLocalidad") Integer idLocalidad);
+
+    // ========== ASIENTOS ==========
+    @WebMethod(operationName = "consultarAsientosPorLocalidad")
+    @WebResult(name = "asiento")
+    List<Asiento> consultarAsientosPorLocalidad(
+        @WebParam(name = "idLocalidad") Integer idLocalidad);
+
+    @WebMethod(operationName = "insertarAsiento")
+    @WebResult(name = "asiento")
+    Asiento insertarAsiento(
+        @WebParam(name = "asiento") Asiento asiento);
+
+    @WebMethod(operationName = "eliminarAsiento")
+    @WebResult(name = "resultado")
+    boolean eliminarAsiento(
+        @WebParam(name = "idAsiento") Integer idAsiento);
+
+    // ========== USUARIOS CRUD ==========
+    @WebMethod(operationName = "consultarUsuarios")
+    @WebResult(name = "usuario")
+    List<Usuario> consultarUsuarios();
+
+    @WebMethod(operationName = "consultarUsuario")
+    @WebResult(name = "usuario")
+    Usuario consultarUsuario(
+        @WebParam(name = "idUsuario") Integer idUsuario);
+
+    @WebMethod(operationName = "insertarUsuario")
+    @WebResult(name = "usuario")
+    Usuario insertarUsuario(
+        @WebParam(name = "usuario") Usuario usuario);
+
+    @WebMethod(operationName = "actualizarUsuario")
+    @WebResult(name = "resultado")
+    boolean actualizarUsuario(
+        @WebParam(name = "usuario") Usuario usuario);
+
+    @WebMethod(operationName = "eliminarUsuario")
+    @WebResult(name = "resultado")
+    boolean eliminarUsuario(
+        @WebParam(name = "idUsuario") Integer idUsuario);
 }

@@ -31,12 +31,14 @@ import jakarta.xml.bind.annotation.XmlType;
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "localidadPartido", propOrder = {
     "codigoLocalidad",
+    "idLocalidad",
     "disponibilidad",
     "precio"
 })
 public class LocalidadPartido {
 
     protected String codigoLocalidad;
+    protected Integer idLocalidad;
     protected Integer disponibilidad;
     protected BigDecimal precio;
 
@@ -62,6 +64,14 @@ public class LocalidadPartido {
      */
     public void setCodigoLocalidad(String value) {
         this.codigoLocalidad = value;
+    }
+
+    public Integer getIdLocalidad() {
+        return idLocalidad;
+    }
+
+    public void setIdLocalidad(Integer value) {
+        this.idLocalidad = value;
     }
 
     /**

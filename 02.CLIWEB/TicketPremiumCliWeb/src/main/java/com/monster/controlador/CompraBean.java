@@ -16,8 +16,10 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Named
 @SessionScoped
@@ -28,6 +30,11 @@ public class CompraBean implements Serializable {
     private PartidoFutbol partido;
     private List<LocalidadPartido> localidades;
     private List<ItemCarrito> itemsCarrito;
+    
+    // Asientos disponibles para la localidad seleccionada
+    private List<Asiento> asientosDisponibles;
+    private Set<Integer> asientosSeleccionados;
+    private String asientosSeleccionadosStr = "";
     
     // Para agregar al carrito
     private String localidadSeleccionada;
@@ -44,6 +51,9 @@ public class CompraBean implements Serializable {
         serviceClient = new TicketPremiumServiceClient();
         localidades = new ArrayList<>();
         itemsCarrito = new ArrayList<>();
+        asientosDisponibles = new ArrayList<>();
+        asientosSeleccionados = new HashSet<>();
+        asientosSeleccionadosStr = "";
     }
     
     public void cargarPartido() {
@@ -92,48 +102,137 @@ public class CompraBean implements Serializable {
                 localidades = new ArrayList<>();
             }
         }
+        asientosDisponibles = new ArrayList<>();
+        asientosSeleccionados = new HashSet<>();
+        asientosSeleccionadosStr = "";
+        localidadSeleccionada = null;
+    }
+
+    public void onLocalidadChange() {
+        // Leer el NUEVO valor del select directamente del request (JSF puede llamar
+        // el listener antes de actualizar el modelo)
+        String nuevoValor = FacesContext.getCurrentInstance()
+            .getExternalContext().getRequestParameterMap()
+            .get("formAgregar:localidadSelect");
+        if (nuevoValor != null && !nuevoValor.isEmpty()) {
+            this.localidadSeleccionada = nuevoValor;
+        }
+        asientosSeleccionados = new HashSet<>();
+        asientosSeleccionadosStr = "";
+        cargarAsientos();
+    }
+
+    public void cargarAsientos() {
+        asientosDisponibles = new ArrayList<>();
+        System.out.println("[DEBUG] cargarAsientos: localidadSeleccionada='" + localidadSeleccionada + "'");
+        if (localidadSeleccionada != null && !localidadSeleccionada.isEmpty()) {
+            LocalidadPartido loc = localidades.stream()
+                .filter(l -> l.getCodigoLocalidad().equals(localidadSeleccionada))
+                .findFirst().orElse(null);
+            System.out.println("[DEBUG] cargarAsientos: localidad encontrada=" + (loc != null ? loc.getIdLocalidad() : "null"));
+            if (loc != null && loc.getIdLocalidad() != null) {
+                asientosDisponibles = serviceClient.consultarAsientosPorLocalidad(loc.getIdLocalidad());
+                System.out.println("[DEBUG] cargarAsientos: asientos cargados=" + (asientosDisponibles != null ? asientosDisponibles.size() : "null"));
+                if (asientosDisponibles == null) {
+                    asientosDisponibles = new ArrayList<>();
+                }
+            }
+        }
+        if (asientosDisponibles.isEmpty()) {
+            System.out.println("[DEBUG] cargarAsientos: SIN asientos disponibles");
+        }
+    }
+
+    public String getAsientosSeleccionadosStr() {
+        return asientosSeleccionadosStr;
+    }
+
+    public void setAsientosSeleccionadosStr(String s) {
+        this.asientosSeleccionadosStr = s;
+        asientosSeleccionados = new HashSet<>();
+        if (s != null && !s.isEmpty()) {
+            for (String id : s.split(",")) {
+                try {
+                    asientosSeleccionados.add(Integer.valueOf(id.trim()));
+                } catch (NumberFormatException e) {
+                    // ignore
+                }
+            }
+        }
     }
     
     public void agregarAlCarrito() {
-        if (localidadSeleccionada == null || localidadSeleccionada.isEmpty()) {
-            FacesUtils.addErrorMessage("Seleccione una localidad");
-            return;
-        }
-        
-        if (cantidad <= 0) {
-            FacesUtils.addErrorMessage("La cantidad debe ser mayor a 0");
-            return;
-        }
-        
-        LocalidadPartido localidad = localidades.stream()
-            .filter(l -> l.getCodigoLocalidad().equals(localidadSeleccionada))
-            .findFirst().orElse(null);
-        
-        if (localidad == null) {
-            FacesUtils.addErrorMessage("Localidad no encontrada");
-            return;
-        }
-        
-        if (cantidad > localidad.getDisponibilidad()) {
-            FacesUtils.addErrorMessage("Solo hay " + localidad.getDisponibilidad() + " disponibles");
-            return;
-        }
-        
-        // Verificar si ya existe en el carrito
-        for (ItemCarrito item : itemsCarrito) {
-            if (item.getLocalidad().equals(localidadSeleccionada)) {
-                item.setCantidad(item.getCantidad() + cantidad);
-                actualizarTotales();
-                FacesUtils.addInfoMessage("Cantidad actualizada en el carrito");
+        try {
+            // Leer asientos seleccionados DIRECTAMENTE del request parameter (hidden HTML)
+            String selectedStr = FacesContext.getCurrentInstance()
+                .getExternalContext().getRequestParameterMap().get("asientosSelected");
+            
+            if (selectedStr != null && !selectedStr.isEmpty()) {
+                asientosSeleccionados = new HashSet<>();
+                asientosSeleccionadosStr = selectedStr;
+                for (String id : selectedStr.split(",")) {
+                    try {
+                        asientosSeleccionados.add(Integer.valueOf(id.trim()));
+                    } catch (NumberFormatException e) { }
+                }
+            }
+            
+            if (localidadSeleccionada == null || localidadSeleccionada.isEmpty()) {
+                FacesUtils.addErrorMessage("Seleccione una localidad");
                 return;
             }
+            
+            if (asientosSeleccionados.isEmpty()) {
+                FacesUtils.addErrorMessage("Seleccione al menos un asiento");
+                return;
+            }
+            
+            LocalidadPartido localidad = localidades.stream()
+                .filter(l -> l.getCodigoLocalidad().equals(localidadSeleccionada))
+                .findFirst().orElse(null);
+            
+            if (localidad == null) {
+                FacesUtils.addErrorMessage("Localidad no encontrada");
+                return;
+            }
+            
+            if (asientosSeleccionados.size() > localidad.getDisponibilidad()) {
+                FacesUtils.addErrorMessage("Solo hay " + localidad.getDisponibilidad() + " disponibles");
+                return;
+            }
+            
+            // Agregar cada asiento seleccionado como un item individual
+            int agregados = 0;
+            for (Asiento asiento : asientosDisponibles) {
+                if (asientosSeleccionados.contains(asiento.getIdAsiento())) {
+                    boolean yaExiste = false;
+                    for (ItemCarrito item : itemsCarrito) {
+                        if (item.getLocalidad().equals(localidadSeleccionada) 
+                            && asiento.getNumero() != null 
+                            && asiento.getNumero().equals(item.getAsientoNumero())) {
+                            yaExiste = true;
+                            break;
+                        }
+                    }
+                    if (!yaExiste) {
+                        itemsCarrito.add(new ItemCarrito(localidadSeleccionada, 1, localidad.getPrecio(), asiento.getNumero()));
+                        agregados++;
+                    }
+                }
+            }
+            
+            if (agregados > 0) {
+                asientosSeleccionados = new HashSet<>();
+                asientosSeleccionadosStr = "";
+                actualizarTotales();
+                FacesUtils.addInfoMessage(agregados + " asiento(s) agregado(s) al carrito");
+            } else {
+                FacesUtils.addInfoMessage("Los asientos seleccionados ya estan en el carrito");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            FacesUtils.addErrorMessage("Excepcion: " + e.getClass().getSimpleName() + " - " + e.getMessage());
         }
-        
-        ItemCarrito item = new ItemCarrito(localidadSeleccionada, cantidad, localidad.getPrecio());
-        itemsCarrito.add(item);
-        actualizarTotales();
-        
-        FacesUtils.addInfoMessage("Agregado al carrito: " + cantidad + " x " + localidadSeleccionada);
     }
     
     public void eliminarDelCarrito(ItemCarrito item) {
@@ -151,19 +250,47 @@ public class CompraBean implements Serializable {
         CompraRequest request = new CompraRequest();
         request.setCodigoPartido(partido.getCodigo());
         
+        // Enviar un DetalleCompra por cada asiento con cantidad=1
         for (ItemCarrito item : itemsCarrito) {
             CompraRequest.DetalleCompra detalle = new CompraRequest.DetalleCompra(
-                item.getLocalidad(), item.getCantidad());
+                item.getLocalidad(), item.getCantidad(), item.getAsientoNumero());
             request.getDetalles().add(detalle);
         }
         
         try {
             factura = serviceClient.comprarBoletos(request);
             if (factura != null) {
+                // Enriquecer factura con números de asiento del carrito
+                List<Factura.DetalleFactura> detallesEnriquecidos = new ArrayList<>();
+                int idx = 0;
+                for (ItemCarrito item : itemsCarrito) {
+                    Factura.DetalleFactura df;
+                    if (idx < factura.getDetallesFactura().size()) {
+                        df = factura.getDetallesFactura().get(idx);
+                        df.setAsientos(item.getAsientoNumero());
+                    } else {
+                        df = new Factura.DetalleFactura();
+                        df.setLocalidad(item.getLocalidad());
+                        df.setCantidad(item.getCantidad());
+                        df.setPrecioUnitario(item.getPrecioUnitario());
+                        df.setSubtotal(item.getSubtotal());
+                        df.setAsientos(item.getAsientoNumero());
+                    }
+                    detallesEnriquecidos.add(df);
+                    idx++;
+                }
+                factura.setDetallesFactura(detallesEnriquecidos);
+                
                 mostrarFactura = true;
                 itemsCarrito.clear();
+                asientosDisponibles = new ArrayList<>();
+                asientosSeleccionados = new HashSet<>();
+                asientosSeleccionadosStr = "";
+                localidadSeleccionada = null;
                 FacesUtils.addInfoMessage("✓ Compra exitosa!");
                 return "/factura.xhtml?faces-redirect=true";
+            } else {
+                FacesUtils.addErrorMessage("La compra no se pudo completar (respuesta vacía del servidor)");
             }
         } catch (Exception e) {
             FacesUtils.addErrorMessage("Error en la compra: " + e.getMessage());
@@ -242,11 +369,24 @@ public class CompraBean implements Serializable {
         return mostrarFactura;
     }
     
+    public List<Asiento> getAsientosDisponibles() {
+        return asientosDisponibles;
+    }
+    
+    public Set<Integer> getAsientosSeleccionados() {
+        return asientosSeleccionados;
+    }
+    
+    public boolean isAsientoSeleccionado(Asiento asiento) {
+        return asiento != null && asientosSeleccionados.contains(asiento.getIdAsiento());
+    }
+    
     // Clase interna para items del carrito
     public static class ItemCarrito implements Serializable {
         private String localidad;
         private int cantidad;
         private BigDecimal precioUnitario;
+        private String asientoNumero;
         
         public ItemCarrito() {
         }
@@ -255,6 +395,13 @@ public class CompraBean implements Serializable {
             this.localidad = localidad;
             this.cantidad = cantidad;
             this.precioUnitario = precioUnitario;
+        }
+        
+        public ItemCarrito(String localidad, int cantidad, BigDecimal precioUnitario, String asientoNumero) {
+            this.localidad = localidad;
+            this.cantidad = cantidad;
+            this.precioUnitario = precioUnitario;
+            this.asientoNumero = asientoNumero;
         }
         
         public BigDecimal getSubtotal() {
@@ -283,6 +430,14 @@ public class CompraBean implements Serializable {
         
         public void setPrecioUnitario(BigDecimal precioUnitario) {
             this.precioUnitario = precioUnitario;
+        }
+        
+        public String getAsientoNumero() {
+            return asientoNumero;
+        }
+        
+        public void setAsientoNumero(String asientoNumero) {
+            this.asientoNumero = asientoNumero;
         }
     }
 }

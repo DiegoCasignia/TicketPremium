@@ -27,6 +27,7 @@ public class PartidosBean implements Serializable {
     public void init() {
         serviceClient = new TicketPremiumServiceClient();
         partidos = new ArrayList<>();
+        cargarPartidos();
     }
     
     public void cargarPartidos() {

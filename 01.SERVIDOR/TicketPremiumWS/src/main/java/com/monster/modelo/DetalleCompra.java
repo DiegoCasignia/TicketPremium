@@ -21,6 +21,7 @@ public class DetalleCompra implements Serializable {
     private Integer cantidad;
     private BigDecimal precioUnitario;
     private BigDecimal subtotalLinea;
+    private String asientos;
     
     public DetalleCompra() {
         this.cantidad = 0;
@@ -68,6 +69,14 @@ public class DetalleCompra implements Serializable {
         this.subtotalLinea = subtotalLinea;
     }
     
+    public String getAsientos() {
+        return asientos;
+    }
+
+    public void setAsientos(String asientos) {
+        this.asientos = asientos;
+    }
+
     @XmlTransient
     public Integer getIdDetalle() {
         return idDetalle;

@@ -6,7 +6,6 @@ package com.monster.servicio;
  */
 
 import com.monster.modelo.*;
-import com.monster.servicio.*;
 import com.ticketpremium.cliente.servicio.TicketPremiumService;
 import com.ticketpremium.cliente.servicio.TicketPremiumService_Service;
 import jakarta.xml.ws.BindingProvider;
@@ -32,28 +31,36 @@ public class TicketPremiumServiceClient {
         "http://localhost:8080/TicketPremiumWS/TicketPremiumService";
     
     private TicketPremiumService ticketPremiumService;
+    private boolean inicializado = false;
+    private Exception errorInicializacion;
     
     public TicketPremiumServiceClient() {
-        inicializarCliente();
     }
     
-    private void inicializarCliente() {
-        try {
-            URL wsdlURL = new URL(WSDL_URL);
-            TicketPremiumService_Service service = new TicketPremiumService_Service(wsdlURL);
-            ticketPremiumService = service.getTicketPremiumServicePort();
-            
-            BindingProvider bp = (BindingProvider) ticketPremiumService;
-            bp.getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, ENDPOINT);
-            bp.getRequestContext().put("com.sun.xml.ws.connect.timeout", 10000);
-            bp.getRequestContext().put("com.sun.xml.ws.request.timeout", 15000);
-            
-            System.out.println("✓ Conectado al servicio TicketPremium");
-            
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error al conectar con TicketPremium", e);
-            throw new RuntimeException("Error de conexión: " + e.getMessage(), e);
+    private TicketPremiumService getService() {
+        if (!inicializado) {
+            try {
+                URL wsdlURL = new URL(WSDL_URL);
+                TicketPremiumService_Service service = new TicketPremiumService_Service(wsdlURL);
+                ticketPremiumService = service.getTicketPremiumServicePort();
+                
+                BindingProvider bp = (BindingProvider) ticketPremiumService;
+                bp.getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, ENDPOINT);
+                bp.getRequestContext().put("com.sun.xml.ws.connect.timeout", 10000);
+                bp.getRequestContext().put("com.sun.xml.ws.request.timeout", 15000);
+                
+                inicializado = true;
+                System.out.println("✓ Conectado al servicio TicketPremium");
+            } catch (Exception e) {
+                errorInicializacion = e;
+                inicializado = true;
+                LOGGER.log(Level.SEVERE, "Error al conectar con TicketPremium", e);
+            }
         }
+        if (errorInicializacion != null) {
+            throw new RuntimeException("Error de conexión con TicketPremiumWS: " + errorInicializacion.getMessage(), errorInicializacion);
+        }
+        return ticketPremiumService;
     }
     
     /**
@@ -66,7 +73,7 @@ public class TicketPremiumServiceClient {
         
         try {
             List<com.ticketpremium.cliente.servicio.PartidoFutbol> partidosWS = 
-                ticketPremiumService.consultarPartidosDisponibles();
+                getService().consultarPartidosDisponibles();
             
             if (partidosWS != null) {
                 for (com.ticketpremium.cliente.servicio.PartidoFutbol pWS : partidosWS) {
@@ -95,12 +102,13 @@ public class TicketPremiumServiceClient {
         
         try {
             List<com.ticketpremium.cliente.servicio.LocalidadPartido> localidadesWS = 
-                ticketPremiumService.consultarLocalidades(codigoPartido);
+                getService().consultarLocalidades(codigoPartido);
             
             if (localidadesWS != null) {
                 for (com.ticketpremium.cliente.servicio.LocalidadPartido lWS : localidadesWS) {
                     LocalidadPartido l = new LocalidadPartido();
                     l.setCodigoLocalidad(lWS.getCodigoLocalidad());
+                    l.setIdLocalidad(lWS.getIdLocalidad());
                     l.setDisponibilidad(lWS.getDisponibilidad());
                     l.setPrecio(lWS.getPrecio());
                     localidadesModelo.add(l);
@@ -117,59 +125,80 @@ public class TicketPremiumServiceClient {
     }
     
     /**
+     * Consulta asientos de una localidad
+     */
+    public List<Asiento> consultarAsientosPorLocalidad(Integer idLocalidad) {
+        System.out.println("\nSolicitando asientos para localidad #" + idLocalidad + "...");
+        List<Asiento> asientosModelo = new ArrayList<>();
+        try {
+            List<com.ticketpremium.cliente.servicio.Asiento> asientosWS =
+                getService().consultarAsientosPorLocalidad(idLocalidad);
+            if (asientosWS != null) {
+                for (com.ticketpremium.cliente.servicio.Asiento aWS : asientosWS) {
+                    Asiento a = new Asiento();
+                    a.setIdAsiento(aWS.getIdAsiento());
+                    a.setNumero(aWS.getNumero());
+                    asientosModelo.add(a);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("✗ Error al consultar asientos: " + e.getMessage());
+        }
+        return asientosModelo;
+    }
+
+    /**
      * Realiza una compra de boletos
      */
     public Factura comprarBoletos(CompraRequest compraRequest) {
         System.out.println("\nProcesando compra...");
         
-        try {
-            // Convertir al request del WS
-            com.ticketpremium.cliente.servicio.CompraRequest requestWS = 
-                new com.ticketpremium.cliente.servicio.CompraRequest();
-            requestWS.setCodigoPartido(compraRequest.getCodigoPartido());
-            
-            // Convertir detalles
-            for (CompraRequest.DetalleCompra detalle : compraRequest.getDetalles()) {
-                com.ticketpremium.cliente.servicio.DetalleCompraRequest detalleWS = 
-                    new com.ticketpremium.cliente.servicio.DetalleCompraRequest();
-                detalleWS.setCodigoLocalidad(detalle.getCodigoLocalidad());
-                detalleWS.setCantidad(detalle.getCantidad());
-                requestWS.getDetalles().add(detalleWS);
-            }
-            
-            // Llamar al WS
-            com.ticketpremium.cliente.servicio.Factura facturaWS = 
-                ticketPremiumService.comprarBoletos(requestWS);
-            
-            // Convertir factura
-            Factura factura = new Factura();
-            factura.setNumeroFactura(facturaWS.getNumeroFactura());
-            factura.setFechaEmision(facturaWS.getFechaEmision());
-            factura.setPartido(facturaWS.getPartido());
-            factura.setSubtotal(facturaWS.getSubtotal());
-            factura.setIva(facturaWS.getIva());
-            factura.setTotal(facturaWS.getTotal());
-            
-            // Convertir detalles de factura
-            List<Factura.DetalleFactura> detalles = new ArrayList<>();
-            for (com.ticketpremium.cliente.servicio.DetalleFactura dfWS : 
-                 facturaWS.getDetallesFactura()) {
-                Factura.DetalleFactura df = new Factura.DetalleFactura();
-                df.setLocalidad(dfWS.getLocalidad());
-                df.setCantidad(dfWS.getCantidad());
-                df.setPrecioUnitario(dfWS.getPrecioUnitario());
-                df.setSubtotal(dfWS.getSubtotal());
-                detalles.add(df);
-            }
-            factura.setDetallesFactura(detalles);
-            
-            System.out.println("✓ Compra exitosa!");
-            return factura;
-            
-        } catch (Exception e) {
-            System.err.println("✗ Error en la compra: " + e.getMessage());
-            return null;
+        // Convertir al request del WS
+        com.ticketpremium.cliente.servicio.CompraRequest requestWS = 
+            new com.ticketpremium.cliente.servicio.CompraRequest();
+        requestWS.setCodigoPartido(compraRequest.getCodigoPartido());
+        
+        // Convertir detalles
+        for (CompraRequest.DetalleCompra detalle : compraRequest.getDetalles()) {
+            com.ticketpremium.cliente.servicio.DetalleCompraRequest detalleWS = 
+                new com.ticketpremium.cliente.servicio.DetalleCompraRequest();
+            detalleWS.setCodigoLocalidad(detalle.getCodigoLocalidad());
+            detalleWS.setCantidad(detalle.getCantidad());
+            requestWS.getDetalles().add(detalleWS);
         }
+        
+        // Llamar al WS
+        com.ticketpremium.cliente.servicio.Factura facturaWS;
+        try {
+            facturaWS = getService().comprarBoletos(requestWS);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al procesar la compra: " + e.getMessage(), e);
+        }
+        
+        // Convertir factura
+        Factura factura = new Factura();
+        factura.setNumeroFactura(facturaWS.getNumeroFactura());
+        factura.setFechaEmision(facturaWS.getFechaEmision());
+        factura.setPartido(facturaWS.getPartido());
+        factura.setSubtotal(facturaWS.getSubtotal());
+        factura.setIva(facturaWS.getIva());
+        factura.setTotal(facturaWS.getTotal());
+        
+        // Convertir detalles de factura
+        List<Factura.DetalleFactura> detalles = new ArrayList<>();
+        for (com.ticketpremium.cliente.servicio.DetalleFactura dfWS : 
+             facturaWS.getDetallesFactura()) {
+            Factura.DetalleFactura df = new Factura.DetalleFactura();
+            df.setLocalidad(dfWS.getLocalidad());
+            df.setCantidad(dfWS.getCantidad());
+            df.setPrecioUnitario(dfWS.getPrecioUnitario());
+            df.setSubtotal(dfWS.getSubtotal());
+            detalles.add(df);
+        }
+        factura.setDetallesFactura(detalles);
+        
+        System.out.println("✓ Compra exitosa!");
+        return factura;
     }
     
     /**
@@ -180,7 +209,7 @@ public class TicketPremiumServiceClient {
         
         try {
             com.ticketpremium.cliente.servicio.ReporteVentas reporteWS = 
-                ticketPremiumService.generarReporteVentas(codigoPartido);
+                getService().generarReporteVentas(codigoPartido);
             
             ReporteVentas reporte = new ReporteVentas();
             reporte.setPartido(reporteWS.getPartido());

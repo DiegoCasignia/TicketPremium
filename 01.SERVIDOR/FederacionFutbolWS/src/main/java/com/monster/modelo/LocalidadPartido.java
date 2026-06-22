@@ -12,10 +12,11 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @XmlRootElement
-@XmlType(propOrder = {"codigoLocalidad", "disponibilidad", "precio"})
+@XmlType(propOrder = {"codigoLocalidad", "idLocalidad", "disponibilidad", "precio"})
 public class LocalidadPartido implements Serializable {
     
     private String codigoLocalidad;
+    private Integer idLocalidad;
     private Integer disponibilidad;
     private BigDecimal precio;
     private transient Integer codigoPartido;
@@ -45,6 +46,14 @@ public class LocalidadPartido implements Serializable {
     
     public void setCodigoLocalidad(String codigoLocalidad) {
         this.codigoLocalidad = codigoLocalidad;
+    }
+    
+    public Integer getIdLocalidad() {
+        return idLocalidad;
+    }
+    
+    public void setIdLocalidad(Integer idLocalidad) {
+        this.idLocalidad = idLocalidad;
     }
     
     public Integer getDisponibilidad() {

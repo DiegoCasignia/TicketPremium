@@ -28,7 +28,7 @@
             </div>
         </h:panelGroup>
         
-        <h:messages styleClass="mensajes"/>
+        <h:messages id="mensajes" styleClass="mensajes" showDetail="true" showSummary="false"/>
         
         <div class="dos-columnas">
             <!-- Columna izquierda: Localidades -->
@@ -39,7 +39,7 @@
                     <h:commandButton value="⟳ Actualizar" 
                                    action="#{compraBean.cargarLocalidades()}" 
                                    styleClass="btn btn-small">
-                        <f:ajax execute="@form" render="tablaLocalidades"/>
+                        <f:ajax execute="@form" render="formAgregar:tablaLocalidades formAgregar:localidadSelect"/>
                     </h:commandButton>
                 </h:form>
                 
@@ -67,23 +67,68 @@
                     </div>
                     
                     <div class="agregar-carrito">
-                        <h:selectOneMenu value="#{compraBean.localidadSeleccionada}" 
+                        <h:selectOneMenu id="localidadSelect" value="#{compraBean.localidadSeleccionada}" 
                                         styleClass="select-localidad">
                             <f:selectItem itemValue="" itemLabel="-- Seleccione --"/>
                             <f:selectItems value="#{compraBean.localidades}" 
                                          var="l" 
                                          itemValue="#{l.codigoLocalidad}" 
                                          itemLabel="#{l.codigoLocalidad}"/>
+                            <f:ajax execute="@this" render="formAgregar:localidadSelect formAgregar:asientosContenedor" listener="#{compraBean.onLocalidadChange}"/>
                         </h:selectOneMenu>
                         
-                        <h:inputText value="#{compraBean.cantidad}" 
-                                    styleClass="input-cantidad" 
-                                    size="3"/>
+                        <!-- Asientos grid: Mapa interactivo del estadio -->
+                        <h:panelGroup id="asientosContenedor" layout="block" styleClass="asientos-grid">
+                            <ui:fragment rendered="#{not empty compraBean.asientosDisponibles}">
+                                <div class="mapa-estadio">
+                                    <div class="cancha">CANCHA</div>
+                                    <div class="asientos-mapa">
+                                        <ui:repeat value="#{compraBean.asientosDisponibles}" var="asiento">
+                                            <a href="#" class="btn-asiento" 
+                                               data-asiento-id="#{asiento.idAsiento}"
+                                               onclick="return toggleAsiento(this, #{asiento.idAsiento})">
+                                                #{asiento.numero}
+                                            </a>
+                                        </ui:repeat>
+                                    </div>
+                                </div>
+                                <p class="text-muted" id="selectedCount">
+                                    Seleccionados: <span id="selectedCountVal">0</span> asiento(s)
+                                </p>
+                            </ui:fragment>
+                            <input type="hidden" id="asientosSelected" name="asientosSelected" value=""/>
+                        </h:panelGroup>
+                        
+                        <script type="text/javascript">
+                        function toggleAsiento(el, id) {
+                            el.classList.toggle('seleccionado');
+                            var hidden = document.getElementById('asientosSelected');
+                            if (!hidden) {
+                                console.error('toggleAsiento: hidden field NOT FOUND');
+                                return false;
+                            }
+                            console.log('toggleAsiento: before:', hidden.value, 'id:', id);
+                            var cur = hidden.value ? hidden.value.trim() : '';
+                            var ids = cur ? cur.split(',').map(function(s) { return parseInt(s, 10); }) : [];
+                            ids = ids.filter(function(n) { return !isNaN(n); });
+                            var idx = ids.indexOf(id);
+                            if (idx >= 0) {
+                                ids.splice(idx, 1);
+                            } else {
+                                ids.push(id);
+                            }
+                            hidden.value = ids.join(',');
+                            console.log('toggleAsiento: after:', hidden.value);
+                            var countEl = document.getElementById('selectedCountVal');
+                            if (countEl) countEl.textContent = ids.length;
+                            return false;
+                        }
+                        </script>
                         
                         <h:commandButton value="Agregar al Carrito →" 
                                        action="#{compraBean.agregarAlCarrito()}"
                                        styleClass="btn btn-success">
-                            <f:ajax execute="@form" render="carrito totales mensajes"/>
+                            <f:ajax execute="@form" render="formCarrito:carrito formCarrito:totales mensajes formAgregar:asientosContenedor"/>
                         </h:commandButton>
                     </div>
                 </h:form>
@@ -94,12 +139,13 @@
                 <h3>Carrito de Compras</h3>
                 
                 <h:form id="formCarrito">
-                    <div id="carrito" class="carrito">
+                    <h:panelGroup id="carrito" layout="block" styleClass="carrito">
                         <h:dataTable value="#{compraBean.itemsCarrito}" 
                                    var="item"
                                    styleClass="tabla-carrito"
                                    rendered="#{not empty compraBean.itemsCarrito}">
                             <h:column>#{item.localidad}</h:column>
+                            <h:column>Asiento #{item.asientoNumero}</h:column>
                             <h:column>#{item.cantidad} x</h:column>
                             <h:column>
                                 <h:outputText value="#{item.precioUnitario}">
@@ -115,7 +161,7 @@
                                 <h:commandButton value="✕" 
                                                action="#{compraBean.eliminarDelCarrito(item)}"
                                                styleClass="btn btn-danger btn-small">
-                                    <f:ajax execute="@this" render="carrito totales mensajes"/>
+                                    <f:ajax execute="@this" render="formCarrito:carrito formCarrito:totales mensajes"/>
                                 </h:commandButton>
                             </h:column>
                         </h:dataTable>
@@ -123,10 +169,10 @@
                         <h:outputText value="Carrito vacío" 
                                      rendered="#{empty compraBean.itemsCarrito}"
                                      styleClass="text-center"/>
-                    </div>
+                    </h:panelGroup>
                     
                     <!-- Totales -->
-                    <div id="totales" class="totales">
+                    <h:panelGroup id="totales" layout="block" styleClass="totales">
                         <table>
                             <tr>
                                 <td>Subtotal:</td>
@@ -160,7 +206,7 @@
                                        action="#{compraBean.confirmarCompra()}"
                                        styleClass="btn btn-primary btn-block"
                                        rendered="#{not empty compraBean.itemsCarrito}"/>
-                    </div>
+                    </h:panelGroup>
                 </h:form>
             </div>
         </div>

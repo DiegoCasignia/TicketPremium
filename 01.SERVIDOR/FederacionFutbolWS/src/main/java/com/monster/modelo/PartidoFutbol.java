@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @XmlRootElement
-@XmlType(propOrder = {"codigo", "equipoLocal", "equipoVisitante", "fechaStr", "lugar", "localidades"})
+@XmlType(propOrder = {"codigo", "equipoLocal", "equipoVisitante", "fechaStr", "lugar", "idEstadio", "localidades"})
 public class PartidoFutbol implements Serializable {
     
     private Integer codigo;
@@ -24,6 +24,7 @@ public class PartidoFutbol implements Serializable {
     private LocalDateTime fecha;
     private String fechaStr;
     private String lugar;
+    private Integer idEstadio;
     private List<LocalidadPartido> localidades;
     
     // Formateador para la fecha
@@ -43,6 +44,20 @@ public class PartidoFutbol implements Serializable {
         this.fecha = fecha;
         this.fechaStr = fecha != null ? fecha.format(FORMATTER) : null;
         this.lugar = lugar;
+        this.idEstadio = null;
+        this.localidades = new ArrayList<>();
+    }
+
+    public PartidoFutbol(Integer codigo, String equipoLocal, 
+                        String equipoVisitante, LocalDateTime fecha, 
+                        String lugar, Integer idEstadio) {
+        this.codigo = codigo;
+        this.equipoLocal = equipoLocal;
+        this.equipoVisitante = equipoVisitante;
+        this.fecha = fecha;
+        this.fechaStr = fecha != null ? fecha.format(FORMATTER) : null;
+        this.lugar = lugar;
+        this.idEstadio = idEstadio;
         this.localidades = new ArrayList<>();
     }
     
@@ -104,6 +119,14 @@ public class PartidoFutbol implements Serializable {
     
     public void setLugar(String lugar) {
         this.lugar = lugar;
+    }
+    
+    public Integer getIdEstadio() {
+        return idEstadio;
+    }
+    
+    public void setIdEstadio(Integer idEstadio) {
+        this.idEstadio = idEstadio;
     }
     
     public List<LocalidadPartido> getLocalidades() {

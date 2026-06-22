@@ -88,6 +88,7 @@ public class Factura implements Serializable {
     public static class DetalleFactura implements Serializable {
         private String localidad;
         private Integer cantidad;
+        private String asientos;
         private BigDecimal precioUnitario;
         private BigDecimal subtotal;
         
@@ -108,6 +109,14 @@ public class Factura implements Serializable {
         
         public void setCantidad(Integer cantidad) {
             this.cantidad = cantidad;
+        }
+        
+        public String getAsientos() {
+            return asientos;
+        }
+        
+        public void setAsientos(String asientos) {
+            this.asientos = asientos;
         }
         
         public BigDecimal getPrecioUnitario() {

@@ -35,7 +35,8 @@ import jakarta.xml.bind.annotation.XmlType;
     "equipoLocal",
     "equipoVisitante",
     "fechaFormateada",
-    "lugar"
+    "lugar",
+    "idEstadio"
 })
 public class PartidoFutbol {
 
@@ -44,6 +45,7 @@ public class PartidoFutbol {
     protected String equipoVisitante;
     protected String fechaFormateada;
     protected String lugar;
+    protected Integer idEstadio;
 
     /**
      * Obtiene el valor de la propiedad codigo.
@@ -163,6 +165,14 @@ public class PartidoFutbol {
      */
     public void setLugar(String value) {
         this.lugar = value;
+    }
+
+    public Integer getIdEstadio() {
+        return idEstadio;
+    }
+
+    public void setIdEstadio(Integer value) {
+        this.idEstadio = value;
     }
 
 }

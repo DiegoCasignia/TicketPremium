@@ -22,7 +22,7 @@ public class DetalleCompraDAO {
     
     private static final String SQL_INSERT_DETALLE = 
         "INSERT INTO DETALLE_COMPRA (id_compra, codigo_partido, codigo_localidad, " +
-        "cantidad, precio_unitario, subtotal_linea) VALUES (?, ?, ?, ?, ?, ?)";
+        "cantidad, precio_unitario, subtotal_linea, asientos) VALUES (?, ?, ?, ?, ?, ?, ?)";
     
     private static final String SQL_SELECT_DETALLES_POR_COMPRA = 
         "SELECT * FROM DETALLE_COMPRA WHERE id_compra = ?";
@@ -47,6 +47,7 @@ public class DetalleCompraDAO {
             stmt.setInt(4, detalle.getCantidad());
             stmt.setBigDecimal(5, detalle.getPrecioUnitario());
             stmt.setBigDecimal(6, detalle.getSubtotalLinea());
+            stmt.setString(7, detalle.getAsientos());
             
             stmt.executeUpdate();
             
@@ -89,6 +90,7 @@ public class DetalleCompraDAO {
                     detalle.setCantidad(rs.getInt("cantidad"));
                     detalle.setPrecioUnitario(rs.getBigDecimal("precio_unitario"));
                     detalle.setSubtotalLinea(rs.getBigDecimal("subtotal_linea"));
+                    detalle.setAsientos(rs.getString("asientos"));
                     detalles.add(detalle);
                 }
             }

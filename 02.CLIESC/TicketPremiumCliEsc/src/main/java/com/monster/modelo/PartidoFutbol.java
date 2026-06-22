@@ -19,6 +19,7 @@ public class PartidoFutbol implements Serializable {
     private String equipoVisitante;
     private String fechaStr;
     private String lugar;
+    private Integer idEstadio;
     private List<LocalidadPartido> localidades;
     
     public PartidoFutbol() {
@@ -64,6 +65,14 @@ public class PartidoFutbol implements Serializable {
     
     public void setLugar(String lugar) {
         this.lugar = lugar;
+    }
+    
+    public Integer getIdEstadio() {
+        return idEstadio;
+    }
+    
+    public void setIdEstadio(Integer idEstadio) {
+        this.idEstadio = idEstadio;
     }
     
     public List<LocalidadPartido> getLocalidades() {

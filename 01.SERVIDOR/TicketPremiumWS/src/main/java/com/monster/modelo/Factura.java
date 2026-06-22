@@ -46,6 +46,7 @@ public class Factura implements Serializable {
             detallesFact.add(new DetalleFactura(
                 dc.getCodigoLocalidad(),
                 dc.getCantidad(),
+                dc.getAsientos(),
                 dc.getPrecioUnitario(),
                 dc.getSubtotalLinea()
             ));
@@ -115,10 +116,11 @@ public class Factura implements Serializable {
     /**
      * Clase interna para detalle de factura
      */
-    @XmlType(propOrder = {"localidad", "cantidad", "precioUnitario", "subtotal"})
+    @XmlType(propOrder = {"localidad", "cantidad", "asientos", "precioUnitario", "subtotal"})
     public static class DetalleFactura implements Serializable {
         private String localidad;
         private Integer cantidad;
+        private String asientos;
         private BigDecimal precioUnitario;
         private BigDecimal subtotal;
         
@@ -129,6 +131,15 @@ public class Factura implements Serializable {
                              BigDecimal precioUnitario, BigDecimal subtotal) {
             this.localidad = localidad;
             this.cantidad = cantidad;
+            this.precioUnitario = precioUnitario;
+            this.subtotal = subtotal;
+        }
+        
+        public DetalleFactura(String localidad, Integer cantidad, String asientos,
+                             BigDecimal precioUnitario, BigDecimal subtotal) {
+            this.localidad = localidad;
+            this.cantidad = cantidad;
+            this.asientos = asientos;
             this.precioUnitario = precioUnitario;
             this.subtotal = subtotal;
         }
@@ -147,6 +158,14 @@ public class Factura implements Serializable {
         
         public void setCantidad(Integer cantidad) {
             this.cantidad = cantidad;
+        }
+        
+        public String getAsientos() {
+            return asientos;
+        }
+        
+        public void setAsientos(String asientos) {
+            this.asientos = asientos;
         }
         
         public BigDecimal getPrecioUnitario() {

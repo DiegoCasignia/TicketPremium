@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 public class LocalidadPartido implements Serializable {
     
     private String codigoLocalidad;
+    private Integer idLocalidad;
     private Integer disponibilidad;
     private BigDecimal precio;
     
@@ -27,6 +28,14 @@ public class LocalidadPartido implements Serializable {
     
     public void setCodigoLocalidad(String codigoLocalidad) {
         this.codigoLocalidad = codigoLocalidad;
+    }
+    
+    public Integer getIdLocalidad() {
+        return idLocalidad;
+    }
+    
+    public void setIdLocalidad(Integer idLocalidad) {
+        this.idLocalidad = idLocalidad;
     }
     
     public Integer getDisponibilidad() {
