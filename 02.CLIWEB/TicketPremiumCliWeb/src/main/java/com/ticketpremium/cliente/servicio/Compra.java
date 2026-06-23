@@ -28,6 +28,9 @@ import jakarta.xml.bind.annotation.XmlType;
  *         &lt;element name="total" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
  *         &lt;element name="estado" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="detalles" type="{http://servicio.monster.com/}detalleCompra" maxOccurs="unbounded" minOccurs="0"/&gt;
+ *         &lt;element name="nombre" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="telefono" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="cedula" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -45,7 +48,10 @@ import jakarta.xml.bind.annotation.XmlType;
     "iva",
     "total",
     "estado",
-    "detalles"
+    "detalles",
+    "nombre",
+    "telefono",
+    "cedula"
 })
 public class Compra {
 
@@ -58,6 +64,9 @@ public class Compra {
     protected String estado;
     @XmlElement(nillable = true)
     protected List<DetalleCompra> detalles;
+    protected String nombre;
+    protected String telefono;
+    protected String cedula;
 
     /**
      * Obtiene el valor de la propiedad idCompra.
@@ -254,6 +263,78 @@ public class Compra {
             detalles = new ArrayList<DetalleCompra>();
         }
         return this.detalles;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad nombre.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getNombre() {
+        return nombre;
+    }
+
+    /**
+     * Define el valor de la propiedad nombre.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setNombre(String value) {
+        this.nombre = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad telefono.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getTelefono() {
+        return telefono;
+    }
+
+    /**
+     * Define el valor de la propiedad telefono.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setTelefono(String value) {
+        this.telefono = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad cedula.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getCedula() {
+        return cedula;
+    }
+
+    /**
+     * Define el valor de la propiedad cedula.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setCedula(String value) {
+        this.cedula = value;
     }
 
 }

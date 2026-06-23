@@ -97,6 +97,38 @@
                         </tr>
                     </tfoot>
                 </table>
+                
+                <h3 style="margin-top:30px;">Detalle de Ventas</h3>
+                <table class="reporte-tabla">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Teléfono</th>
+                            <th>Cédula</th>
+                            <th>Localidad</th>
+                            <th>Cant.</th>
+                            <th>Asientos</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{reporteBean.reporte.detalleVentas}" var="dv">
+                            <tr>
+                                <td>#{dv.nombre}</td>
+                                <td>#{dv.telefono}</td>
+                                <td>#{dv.cedula}</td>
+                                <td>#{dv.localidad}</td>
+                                <td class="text-center">#{dv.cantidad}</td>
+                                <td>#{dv.asientos}</td>
+                                <td class="text-right">
+                                    <h:outputText value="#{dv.subtotal}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+                </table>
             </div>
         </h:panelGroup>
     </div>

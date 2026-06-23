@@ -23,6 +23,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *         &lt;element name="partido" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="fecha" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="resumenLocalidades" type="{http://servicio.monster.com/}resumenLocalidad" maxOccurs="unbounded" minOccurs="0"/&gt;
+ *         &lt;element name="detalleVentas" type="{http://servicio.monster.com/}detalleVenta" maxOccurs="unbounded" minOccurs="0"/&gt;
  *         &lt;element name="totalVendidos" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *         &lt;element name="totalRecaudado" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
@@ -38,6 +39,7 @@ import jakarta.xml.bind.annotation.XmlType;
     "partido",
     "fecha",
     "resumenLocalidades",
+    "detalleVentas",
     "totalVendidos",
     "totalRecaudado"
 })
@@ -47,6 +49,8 @@ public class ReporteVentas {
     protected String fecha;
     @XmlElement(nillable = true)
     protected List<ResumenLocalidad> resumenLocalidades;
+    @XmlElement(nillable = true)
+    protected List<DetalleVenta> detalleVentas;
     protected Integer totalVendidos;
     protected BigDecimal totalRecaudado;
 
@@ -125,6 +129,35 @@ public class ReporteVentas {
             resumenLocalidades = new ArrayList<ResumenLocalidad>();
         }
         return this.resumenLocalidades;
+    }
+
+    /**
+     * Gets the value of the detalleVentas property.
+     * 
+     * <p>
+     * This accessor method returns a reference to the live list,
+     * not a snapshot. Therefore any modification you make to the
+     * returned list will be present inside the Jakarta XML Binding object.
+     * This is why there is not a <CODE>set</CODE> method for the detalleVentas property.
+     * 
+     * <p>
+     * For example, to add a new item, do as follows:
+     * <pre>
+     *    getDetalleVentas().add(newItem);
+     * </pre>
+     * 
+     * 
+     * <p>
+     * Objects of the following type(s) are allowed in the list
+     * {@link DetalleVenta }
+     * 
+     * 
+     */
+    public List<DetalleVenta> getDetalleVentas() {
+        if (detalleVentas == null) {
+            detalleVentas = new ArrayList<DetalleVenta>();
+        }
+        return this.detalleVentas;
     }
 
     /**

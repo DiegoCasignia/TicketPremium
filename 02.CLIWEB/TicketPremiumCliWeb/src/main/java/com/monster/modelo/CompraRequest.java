@@ -16,6 +16,9 @@ public class CompraRequest implements Serializable {
     
     private Integer codigoPartido;
     private List<DetalleCompra> detalles;
+    private String nombre;
+    private String telefono;
+    private String cedula;
     
     public CompraRequest() {
         this.detalles = new ArrayList<>();
@@ -38,6 +41,30 @@ public class CompraRequest implements Serializable {
     
     public void setDetalles(List<DetalleCompra> detalles) {
         this.detalles = detalles;
+    }
+    
+    public String getNombre() {
+        return nombre;
+    }
+    
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+    
+    public String getTelefono() {
+        return telefono;
+    }
+    
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+    
+    public String getCedula() {
+        return cedula;
+    }
+    
+    public void setCedula(String cedula) {
+        this.cedula = cedula;
     }
     
     /**

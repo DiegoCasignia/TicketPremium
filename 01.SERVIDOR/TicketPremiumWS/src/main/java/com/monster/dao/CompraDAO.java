@@ -26,8 +26,8 @@ public class CompraDAO {
     private static final Logger LOGGER = Logger.getLogger(CompraDAO.class.getName());
     
     private static final String SQL_INSERT_COMPRA = 
-        "INSERT INTO COMPRA (fecha_compra, subtotal, iva, total, estado) " +
-        "VALUES (?, ?, ?, ?, ?)";
+        "INSERT INTO COMPRA (fecha_compra, subtotal, iva, total, estado, nombre, telefono, cedula) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     
     private static final String SQL_SELECT_VENTAS_POR_PARTIDO = 
         "SELECT dc.codigo_localidad, SUM(dc.cantidad) as total_vendidos, " +
@@ -37,6 +37,14 @@ public class CompraDAO {
         "WHERE dc.codigo_partido = ? AND c.estado = 'COMPLETADA' " +
         "GROUP BY dc.codigo_localidad " +
         "ORDER BY total_recaudado DESC";
+    
+    private static final String SQL_SELECT_DETALLES_POR_PARTIDO =
+        "SELECT c.nombre, c.telefono, c.cedula, " +
+        "dc.codigo_localidad, dc.cantidad, dc.asientos, dc.subtotal_linea " +
+        "FROM COMPRA c " +
+        "INNER JOIN DETALLE_COMPRA dc ON c.id_compra = dc.id_compra " +
+        "WHERE dc.codigo_partido = ? AND c.estado = 'COMPLETADA' " +
+        "ORDER BY c.id_compra";
     
     private static final String SQL_SELECT_TODAS_COMPRAS = 
         "SELECT c.* FROM COMPRA c ORDER BY c.fecha_compra DESC";
@@ -61,6 +69,9 @@ public class CompraDAO {
                 stmt.setBigDecimal(3, compra.getIva());
                 stmt.setBigDecimal(4, compra.getTotal());
                 stmt.setString(5, compra.getEstado());
+                stmt.setString(6, compra.getNombre());
+                stmt.setString(7, compra.getTelefono());
+                stmt.setString(8, compra.getCedula());
                 
                 stmt.executeUpdate();
                 
@@ -116,9 +127,29 @@ public class CompraDAO {
                 }
             }
             
+            // Consultar detalle de ventas con datos del comprador
+            try (PreparedStatement stmtDet = conn.prepareStatement(SQL_SELECT_DETALLES_POR_PARTIDO)) {
+                stmtDet.setInt(1, codigoPartido);
+                try (ResultSet rsDet = stmtDet.executeQuery()) {
+                    while (rsDet.next()) {
+                        ReporteVentas.DetalleVenta dv = new ReporteVentas.DetalleVenta(
+                            rsDet.getString("nombre"),
+                            rsDet.getString("telefono"),
+                            rsDet.getString("cedula"),
+                            rsDet.getString("codigo_localidad"),
+                            rsDet.getInt("cantidad"),
+                            rsDet.getString("asientos"),
+                            rsDet.getBigDecimal("subtotal_linea")
+                        );
+                        reporte.getDetalleVentas().add(dv);
+                    }
+                }
+            }
+            
             LOGGER.log(Level.INFO, 
-                "Reporte generado para partido {0}. Localidades: {1}", 
-                new Object[]{codigoPartido, reporte.getResumenLocalidades().size()});
+                "Reporte generado para partido {0}. Localidades: {1}, Detalles: {2}", 
+                new Object[]{codigoPartido, reporte.getResumenLocalidades().size(), 
+                             reporte.getDetalleVentas().size()});
             
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Error al generar reporte de ventas", e);

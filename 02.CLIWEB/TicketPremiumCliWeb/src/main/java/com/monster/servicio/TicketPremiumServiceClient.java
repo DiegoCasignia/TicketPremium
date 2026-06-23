@@ -157,6 +157,9 @@ public class TicketPremiumServiceClient {
         com.ticketpremium.cliente.servicio.CompraRequest requestWS = 
             new com.ticketpremium.cliente.servicio.CompraRequest();
         requestWS.setCodigoPartido(compraRequest.getCodigoPartido());
+        requestWS.setNombre(compraRequest.getNombre());
+        requestWS.setTelefono(compraRequest.getTelefono());
+        requestWS.setCedula(compraRequest.getCedula());
         
         // Convertir detalles
         for (CompraRequest.DetalleCompra detalle : compraRequest.getDetalles()) {
@@ -164,6 +167,7 @@ public class TicketPremiumServiceClient {
                 new com.ticketpremium.cliente.servicio.DetalleCompraRequest();
             detalleWS.setCodigoLocalidad(detalle.getCodigoLocalidad());
             detalleWS.setCantidad(detalle.getCantidad());
+            detalleWS.setAsientos(detalle.getAsientoNumero());
             requestWS.getDetalles().add(detalleWS);
         }
         
@@ -204,6 +208,15 @@ public class TicketPremiumServiceClient {
     /**
      * Genera reporte de ventas
      */
+    public List<String> consultarAsientosOcupados(Integer codigoPartido, String codigoLocalidad) {
+        try {
+            return getService().consultarAsientosOcupados(codigoPartido, codigoLocalidad);
+        } catch (Exception e) {
+            System.out.println("Error al consultar asientos ocupados: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
     public ReporteVentas generarReporteVentas(Integer codigoPartido) {
         System.out.println("\nGenerando reporte de ventas...");
         
@@ -228,6 +241,22 @@ public class TicketPremiumServiceClient {
                 resumen.add(rl);
             }
             reporte.setResumenLocalidades(resumen);
+            
+            // Convertir detalle de ventas
+            List<ReporteVentas.DetalleVenta> detalle = new ArrayList<>();
+            for (com.ticketpremium.cliente.servicio.DetalleVenta dvWS : 
+                 reporteWS.getDetalleVentas()) {
+                ReporteVentas.DetalleVenta dv = new ReporteVentas.DetalleVenta();
+                dv.setNombre(dvWS.getNombre());
+                dv.setTelefono(dvWS.getTelefono());
+                dv.setCedula(dvWS.getCedula());
+                dv.setLocalidad(dvWS.getLocalidad());
+                dv.setCantidad(dvWS.getCantidad());
+                dv.setAsientos(dvWS.getAsientos());
+                dv.setSubtotal(dvWS.getSubtotal());
+                detalle.add(dv);
+            }
+            reporte.setDetalleVentas(detalle);
             
             System.out.println("✓ Reporte generado");
             return reporte;

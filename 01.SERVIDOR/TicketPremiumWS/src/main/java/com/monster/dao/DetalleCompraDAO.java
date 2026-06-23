@@ -24,6 +24,10 @@ public class DetalleCompraDAO {
         "INSERT INTO DETALLE_COMPRA (id_compra, codigo_partido, codigo_localidad, " +
         "cantidad, precio_unitario, subtotal_linea, asientos) VALUES (?, ?, ?, ?, ?, ?, ?)";
     
+    private static final String SQL_SELECT_OCUPADOS =
+        "SELECT asientos FROM DETALLE_COMPRA " +
+        "WHERE codigo_partido = ? AND codigo_localidad = ? AND asientos IS NOT NULL AND asientos != ''";
+
     private static final String SQL_SELECT_DETALLES_POR_COMPRA = 
         "SELECT * FROM DETALLE_COMPRA WHERE id_compra = ?";
     
@@ -34,6 +38,29 @@ public class DetalleCompraDAO {
         "WHERE codigo_partido = ? " +
         "GROUP BY codigo_localidad";
     
+    public List<String> consultarAsientosOcupados(Integer codigoPartido, String codigoLocalidad) {
+        List<String> ocupados = new ArrayList<>();
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(SQL_SELECT_OCUPADOS)) {
+            stmt.setInt(1, codigoPartido);
+            stmt.setString(2, codigoLocalidad);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    String asientos = rs.getString("asientos");
+                    if (asientos != null && !asientos.isEmpty()) {
+                        for (String s : asientos.split(",")) {
+                            String t = s.trim();
+                            if (!t.isEmpty()) ocupados.add(t);
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            LOGGER.log(Level.SEVERE, "Error al consultar asientos ocupados", e);
+        }
+        return ocupados;
+    }
+
     /**
      * Guarda un detalle de compra
      */

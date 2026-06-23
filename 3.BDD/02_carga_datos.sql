@@ -90,13 +90,14 @@ BEGIN
         END IF;
 
         SET @fila := 0;
-        SET @asientos_por_fila := 20;
+        SET @asientos_por_fila := 3;
         SET @total_generados := 0;
+        SET @max_asientos := 30;
 
-        WHILE @total_generados < localidad_capacidad DO
+        WHILE @total_generados < localidad_capacidad AND @total_generados < @max_asientos DO
             SET @letra := SUBSTRING(letras, @fila + 1, 1);
             SET @col := 1;
-            WHILE @col <= @asientos_por_fila AND @total_generados < localidad_capacidad DO
+            WHILE @col <= @asientos_por_fila AND @total_generados < localidad_capacidad AND @total_generados < @max_asientos DO
                 INSERT INTO ASIENTO (id_localidad, numero)
                 VALUES (localidad_id, CONCAT(@letra, @col));
                 SET @col := @col + 1;

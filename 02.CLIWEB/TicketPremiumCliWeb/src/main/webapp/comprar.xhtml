@@ -67,15 +67,23 @@
                     </div>
                     
                     <div class="agregar-carrito">
-                        <h:selectOneMenu id="localidadSelect" value="#{compraBean.localidadSeleccionada}" 
-                                        styleClass="select-localidad">
-                            <f:selectItem itemValue="" itemLabel="-- Seleccione --"/>
-                            <f:selectItems value="#{compraBean.localidades}" 
-                                         var="l" 
-                                         itemValue="#{l.codigoLocalidad}" 
-                                         itemLabel="#{l.codigoLocalidad}"/>
-                            <f:ajax execute="@this" render="formAgregar:localidadSelect formAgregar:asientosContenedor" listener="#{compraBean.onLocalidadChange}"/>
-                        </h:selectOneMenu>
+                        <div class="agregar-fila1">
+                            <h:selectOneMenu id="localidadSelect" value="#{compraBean.localidadSeleccionada}" 
+                                            styleClass="select-localidad">
+                                <f:selectItem itemValue="" itemLabel="-- Seleccione --"/>
+                                <f:selectItems value="#{compraBean.localidades}" 
+                                             var="l" 
+                                             itemValue="#{l.codigoLocalidad}" 
+                                             itemLabel="#{l.codigoLocalidad}"/>
+                                <f:ajax execute="@this" render="formAgregar:localidadSelect formAgregar:asientosContenedor" listener="#{compraBean.onLocalidadChange}"/>
+                            </h:selectOneMenu>
+
+                            <h:commandButton value="Agregar al Carrito →" 
+                                           action="#{compraBean.agregarAlCarrito()}"
+                                           styleClass="btn btn-success">
+                                <f:ajax execute="@form" render="formCarrito:carrito formCarrito:totales formCarrito:datosUsuario mensajes formAgregar:asientosContenedor"/>
+                            </h:commandButton>
+                        </div>
                         
                         <!-- Asientos grid: Mapa interactivo del estadio -->
                         <h:panelGroup id="asientosContenedor" layout="block" styleClass="asientos-grid">
@@ -88,7 +96,7 @@
                                     <div class="cancha">CANCHA</div>
                                     <div class="asientos-mapa">
                                         <ui:repeat value="#{compraBean.asientosDisponibles}" var="asiento">
-                                            <a href="#" class="btn-asiento" 
+                                            <a href="#" class="btn-asiento #{compraBean.asientoOcupado(asiento) ? 'ocupado' : ''}" 
                                                data-asiento-id="#{asiento.idAsiento}"
                                                onclick="return toggleAsiento(this, #{asiento.idAsiento})">
                                                 #{asiento.numero}
@@ -105,6 +113,7 @@
                         
                         <script type="text/javascript">
                         function toggleAsiento(el, id) {
+                            if (el.classList.contains('ocupado')) return false;
                             el.classList.toggle('seleccionado');
                             var hidden = document.getElementById('asientosSelected');
                             if (!hidden) {
@@ -128,12 +137,6 @@
                             return false;
                         }
                         </script>
-                        
-                        <h:commandButton value="Agregar al Carrito →" 
-                                       action="#{compraBean.agregarAlCarrito()}"
-                                       styleClass="btn btn-success">
-                            <f:ajax execute="@form" render="formCarrito:carrito formCarrito:totales mensajes formAgregar:asientosContenedor"/>
-                        </h:commandButton>
                     </div>
                 </h:form>
             </div>
@@ -205,6 +208,19 @@
                                 </td>
                             </tr>
                         </table>
+                        
+                        <div id="datosUsuario" class="datos-usuario">
+                            <h:panelGrid columns="2" columnClasses="label,field">
+                                <h:outputLabel value="Nombres:"/>
+                                <h:inputText id="nombre" value="#{compraBean.nombre}" styleClass="input-text"/>
+
+                                <h:outputLabel value="Teléfono:"/>
+                                <h:inputText id="telefono" value="#{compraBean.telefono}" styleClass="input-text"/>
+
+                                <h:outputLabel value="Cédula:"/>
+                                <h:inputText id="cedula" value="#{compraBean.cedula}" styleClass="input-text"/>
+                            </h:panelGrid>
+                        </div>
                         
                         <h:commandButton value="✓ CONFIRMAR COMPRA" 
                                        action="#{compraBean.confirmarCompra()}"

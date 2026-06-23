@@ -13,17 +13,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 @XmlRootElement
-@XmlType(propOrder = {"partido", "fecha", "resumenLocalidades", "totalVendidos", "totalRecaudado"})
+@XmlType(propOrder = {"partido", "fecha", "resumenLocalidades", "detalleVentas", "totalVendidos", "totalRecaudado"})
 public class ReporteVentas implements Serializable {
     
     private String partido;
     private String fecha;
     private List<ResumenLocalidad> resumenLocalidades;
+    private List<DetalleVenta> detalleVentas;
     private Integer totalVendidos;
     private BigDecimal totalRecaudado;
     
     public ReporteVentas() {
         this.resumenLocalidades = new ArrayList<>();
+        this.detalleVentas = new ArrayList<>();
         this.totalVendidos = 0;
         this.totalRecaudado = BigDecimal.ZERO;
     }
@@ -60,6 +62,17 @@ public class ReporteVentas implements Serializable {
     
     public void setResumenLocalidades(List<ResumenLocalidad> resumenLocalidades) {
         this.resumenLocalidades = resumenLocalidades;
+    }
+    
+    public List<DetalleVenta> getDetalleVentas() {
+        if (detalleVentas == null) {
+            detalleVentas = new ArrayList<>();
+        }
+        return detalleVentas;
+    }
+    
+    public void setDetalleVentas(List<DetalleVenta> detalleVentas) {
+        this.detalleVentas = detalleVentas;
     }
     
     public Integer getTotalVendidos() {
@@ -119,5 +132,48 @@ public class ReporteVentas implements Serializable {
         public void setTotalRecaudado(BigDecimal totalRecaudado) {
             this.totalRecaudado = totalRecaudado;
         }
+    }
+    
+    /**
+     * Detalle de cada venta individual con datos del comprador y asientos
+     */
+    @XmlType(propOrder = {"nombre", "telefono", "cedula", "localidad", "cantidad", "asientos", "subtotal"})
+    public static class DetalleVenta implements Serializable {
+        private String nombre;
+        private String telefono;
+        private String cedula;
+        private String localidad;
+        private Integer cantidad;
+        private String asientos;
+        private BigDecimal subtotal;
+        
+        public DetalleVenta() {
+        }
+        
+        public DetalleVenta(String nombre, String telefono, String cedula,
+                           String localidad, Integer cantidad, String asientos, BigDecimal subtotal) {
+            this.nombre = nombre;
+            this.telefono = telefono;
+            this.cedula = cedula;
+            this.localidad = localidad;
+            this.cantidad = cantidad;
+            this.asientos = asientos;
+            this.subtotal = subtotal;
+        }
+        
+        public String getNombre() { return nombre; }
+        public void setNombre(String nombre) { this.nombre = nombre; }
+        public String getTelefono() { return telefono; }
+        public void setTelefono(String telefono) { this.telefono = telefono; }
+        public String getCedula() { return cedula; }
+        public void setCedula(String cedula) { this.cedula = cedula; }
+        public String getLocalidad() { return localidad; }
+        public void setLocalidad(String localidad) { this.localidad = localidad; }
+        public Integer getCantidad() { return cantidad; }
+        public void setCantidad(Integer cantidad) { this.cantidad = cantidad; }
+        public String getAsientos() { return asientos; }
+        public void setAsientos(String asientos) { this.asientos = asientos; }
+        public BigDecimal getSubtotal() { return subtotal; }
+        public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
     }
 }

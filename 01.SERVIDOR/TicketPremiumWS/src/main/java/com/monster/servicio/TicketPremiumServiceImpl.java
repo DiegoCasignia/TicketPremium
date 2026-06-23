@@ -134,6 +134,9 @@ public class TicketPremiumServiceImpl implements TicketPremiumService {
         Compra compra = new Compra();
         compra.setCodigoPartido(codigoPartido);
         compra.setEstado("PENDIENTE");
+        compra.setNombre(compraRequest.getNombre());
+        compra.setTelefono(compraRequest.getTelefono());
+        compra.setCedula(compraRequest.getCedula());
         for (CompraRequest.DetalleCompraRequest detalleReq : compraRequest.getDetalles()) {
             LocalidadPartido localidad = localidadesActuales.stream()
                 .filter(l -> l.getCodigoLocalidad().equals(detalleReq.getCodigoLocalidad()))
@@ -317,6 +320,13 @@ public class TicketPremiumServiceImpl implements TicketPremiumService {
     public boolean eliminarAsiento(Integer idAsiento) {
         LOGGER.log(Level.INFO, "=== eliminarAsiento({0}) ===", idAsiento);
         return getFederacionCrudClient().eliminarAsiento(idAsiento);
+    }
+
+    @Override
+    public List<String> consultarAsientosOcupados(Integer codigoPartido, String codigoLocalidad) {
+        LOGGER.log(Level.INFO, "=== consultarAsientosOcupados({0}, {1}) ===",
+            new Object[]{codigoPartido, codigoLocalidad});
+        return detalleCompraDAO.consultarAsientosOcupados(codigoPartido, codigoLocalidad);
     }
 
     // ========== USUARIOS CRUD ==========

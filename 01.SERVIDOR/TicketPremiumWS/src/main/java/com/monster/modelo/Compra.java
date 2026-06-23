@@ -15,7 +15,8 @@ import java.util.List;
 
 @XmlRootElement
 @XmlType(propOrder = {"idCompra", "codigoPartido", "fechaCompra", 
-                      "subtotal", "iva", "total", "estado", "detalles"})
+                      "subtotal", "iva", "total", "estado", "detalles",
+                      "nombre", "telefono", "cedula"})
 public class Compra implements Serializable {
     
     private Integer idCompra;
@@ -26,6 +27,9 @@ public class Compra implements Serializable {
     private BigDecimal total;
     private String estado;
     private List<DetalleCompra> detalles;
+    private String nombre;
+    private String telefono;
+    private String cedula;
     
     private static final BigDecimal IVA_PORCENTAJE = new BigDecimal("0.12"); // 12% IVA
     
@@ -121,5 +125,29 @@ public class Compra implements Serializable {
     
     public void setDetalles(List<DetalleCompra> detalles) {
         this.detalles = detalles;
+    }
+    
+    public String getNombre() {
+        return nombre;
+    }
+    
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+    
+    public String getTelefono() {
+        return telefono;
+    }
+    
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+    
+    public String getCedula() {
+        return cedula;
+    }
+    
+    public void setCedula(String cedula) {
+        this.cedula = cedula;
     }
 }

@@ -35,6 +35,12 @@ public class CompraBean implements Serializable {
     private List<Asiento> asientosDisponibles;
     private Set<Integer> asientosSeleccionados;
     private String asientosSeleccionadosStr = "";
+    private Set<String> asientosOcupados = new HashSet<>();
+    
+    // Datos del comprador
+    private String nombre;
+    private String telefono;
+    private String cedula;
     
     // Para agregar al carrito
     private String localidadSeleccionada;
@@ -52,6 +58,9 @@ public class CompraBean implements Serializable {
         localidades = new ArrayList<>();
         itemsCarrito = new ArrayList<>();
         asientosDisponibles = new ArrayList<>();
+        nombre = "";
+        telefono = "";
+        cedula = "";
         asientosSeleccionados = new HashSet<>();
         asientosSeleccionadosStr = "";
     }
@@ -124,23 +133,47 @@ public class CompraBean implements Serializable {
 
     public void cargarAsientos() {
         asientosDisponibles = new ArrayList<>();
-        System.out.println("[DEBUG] cargarAsientos: localidadSeleccionada='" + localidadSeleccionada + "'");
+        System.out.println("===== DEBUG cargarAsientos INICIO =====");
+        System.out.println("localidadSeleccionada='" + localidadSeleccionada + "'");
         if (localidadSeleccionada != null && !localidadSeleccionada.isEmpty()) {
             LocalidadPartido loc = localidades.stream()
                 .filter(l -> l.getCodigoLocalidad().equals(localidadSeleccionada))
                 .findFirst().orElse(null);
-            System.out.println("[DEBUG] cargarAsientos: localidad encontrada=" + (loc != null ? loc.getIdLocalidad() : "null"));
+            System.out.println("localidad encontrada en stream=" + (loc != null));
+            if (loc != null) {
+                System.out.println("loc.idLocalidad=" + loc.getIdLocalidad());
+                System.out.println("loc.codigoLocalidad=" + loc.getCodigoLocalidad());
+            }
             if (loc != null && loc.getIdLocalidad() != null) {
-                asientosDisponibles = serviceClient.consultarAsientosPorLocalidad(loc.getIdLocalidad());
-                System.out.println("[DEBUG] cargarAsientos: asientos cargados=" + (asientosDisponibles != null ? asientosDisponibles.size() : "null"));
+                System.out.println("LLAMANDO serviceClient.consultarAsientosPorLocalidad(" + loc.getIdLocalidad() + ")");
+                try {
+                    asientosDisponibles = serviceClient.consultarAsientosPorLocalidad(loc.getIdLocalidad());
+                    System.out.println("asientos cargados=" + (asientosDisponibles != null ? asientosDisponibles.size() : "null"));
+                    // Marcar asientos ya comprados (se mantienen visibles pero deshabilitados)
+                    asientosOcupados = new HashSet<>();
+                    if (partido != null && localidadSeleccionada != null) {
+                        List<String> ocupados = serviceClient.consultarAsientosOcupados(
+                            partido.getCodigo(), localidadSeleccionada);
+                        if (!ocupados.isEmpty()) {
+                            System.out.println("asientos ocupados: " + ocupados);
+                            asientosOcupados.addAll(ocupados);
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("EXCEPCION al consultar asientos: " + e.getClass().getName() + " - " + e.getMessage());
+                    e.printStackTrace();
+                }
                 if (asientosDisponibles == null) {
                     asientosDisponibles = new ArrayList<>();
                 }
+            } else {
+                System.out.println("NO SE CUMPLE condicion: loc=" + (loc != null) + " idLocalidad=" + (loc != null ? loc.getIdLocalidad() : "N/A"));
             }
+        } else {
+            System.out.println("localidadSeleccionada vacia o null");
         }
-        if (asientosDisponibles.isEmpty()) {
-            System.out.println("[DEBUG] cargarAsientos: SIN asientos disponibles");
-        }
+        System.out.println("asientosDisponibles final size=" + asientosDisponibles.size());
+        System.out.println("===== DEBUG cargarAsientos FIN =====");
     }
 
     public String getAsientosSeleccionadosStr() {
@@ -247,8 +280,24 @@ public class CompraBean implements Serializable {
             return null;
         }
         
+        if (nombre == null || nombre.trim().isEmpty()) {
+            FacesUtils.addErrorMessage("Debe ingresar su nombre");
+            return null;
+        }
+        if (telefono == null || telefono.trim().isEmpty()) {
+            FacesUtils.addErrorMessage("Debe ingresar su teléfono");
+            return null;
+        }
+        if (cedula == null || cedula.trim().isEmpty()) {
+            FacesUtils.addErrorMessage("Debe ingresar su cédula");
+            return null;
+        }
+        
         CompraRequest request = new CompraRequest();
         request.setCodigoPartido(partido.getCodigo());
+        request.setNombre(nombre.trim());
+        request.setTelefono(telefono.trim());
+        request.setCedula(cedula.trim());
         
         // Enviar un DetalleCompra por cada asiento con cantidad=1
         for (ItemCarrito item : itemsCarrito) {
@@ -353,6 +402,30 @@ public class CompraBean implements Serializable {
         this.localidadSeleccionada = localidadSeleccionada;
     }
     
+    public String getNombre() {
+        return nombre;
+    }
+    
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+    
+    public String getTelefono() {
+        return telefono;
+    }
+    
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+    
+    public String getCedula() {
+        return cedula;
+    }
+    
+    public void setCedula(String cedula) {
+        this.cedula = cedula;
+    }
+    
     public int getCantidad() {
         return cantidad;
     }
@@ -379,6 +452,14 @@ public class CompraBean implements Serializable {
     
     public boolean isAsientoSeleccionado(Asiento asiento) {
         return asiento != null && asientosSeleccionados.contains(asiento.getIdAsiento());
+    }
+
+    public boolean asientoOcupado(Asiento asiento) {
+        return asiento != null && asientosOcupados.contains(asiento.getNumero());
+    }
+
+    public Set<String> getAsientosOcupados() {
+        return asientosOcupados;
     }
     
     // Clase interna para items del carrito

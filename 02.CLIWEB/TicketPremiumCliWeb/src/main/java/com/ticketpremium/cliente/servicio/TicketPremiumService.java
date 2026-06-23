@@ -65,8 +65,8 @@ public interface TicketPremiumService {
      * @return
      *     returns com.ticketpremium.cliente.servicio.Factura
      * @throws PartidoNoEncontradoException
-     * @throws CompraException
      * @throws SinDisponibilidadException
+     * @throws CompraException
      */
     @WebMethod
     @WebResult(name = "factura", targetNamespace = "")
@@ -435,5 +435,23 @@ public interface TicketPremiumService {
     public void insertarUsuario(
         @WebParam(name = "usuario", targetNamespace = "", mode = WebParam.Mode.INOUT)
         Holder<Usuario> usuario);
+
+    /**
+     * 
+     * @param codigoLocalidad
+     * @param codigoPartido
+     * @return
+     *     returns java.util.List<java.lang.String>
+     */
+    @WebMethod
+    @WebResult(name = "asientoOcupado", targetNamespace = "")
+    @RequestWrapper(localName = "consultarAsientosOcupados", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarAsientosOcupados")
+    @ResponseWrapper(localName = "consultarAsientosOcupadosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarAsientosOcupadosResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarAsientosOcupadosRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarAsientosOcupadosResponse")
+    public List<String> consultarAsientosOcupados(
+        @WebParam(name = "codigoPartido", targetNamespace = "")
+        Integer codigoPartido,
+        @WebParam(name = "codigoLocalidad", targetNamespace = "")
+        String codigoLocalidad);
 
 }

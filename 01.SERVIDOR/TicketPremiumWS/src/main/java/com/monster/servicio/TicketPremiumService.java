@@ -143,6 +143,12 @@ public interface TicketPremiumService {
     boolean eliminarAsiento(
         @WebParam(name = "idAsiento") Integer idAsiento);
 
+    @WebMethod(operationName = "consultarAsientosOcupados")
+    @WebResult(name = "asientoOcupado")
+    List<String> consultarAsientosOcupados(
+        @WebParam(name = "codigoPartido") Integer codigoPartido,
+        @WebParam(name = "codigoLocalidad") String codigoLocalidad);
+
     // ========== USUARIOS CRUD ==========
     @WebMethod(operationName = "consultarUsuarios")
     @WebResult(name = "usuario")

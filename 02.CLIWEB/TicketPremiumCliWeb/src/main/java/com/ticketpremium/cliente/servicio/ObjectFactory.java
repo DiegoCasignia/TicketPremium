@@ -40,6 +40,8 @@ public class ObjectFactory {
     private final static QName _CompraRequest_QNAME = new QName("http://servicio.monster.com/", "compraRequest");
     private final static QName _ComprarBoletos_QNAME = new QName("http://servicio.monster.com/", "comprarBoletos");
     private final static QName _ComprarBoletosResponse_QNAME = new QName("http://servicio.monster.com/", "comprarBoletosResponse");
+    private final static QName _ConsultarAsientosOcupados_QNAME = new QName("http://servicio.monster.com/", "consultarAsientosOcupados");
+    private final static QName _ConsultarAsientosOcupadosResponse_QNAME = new QName("http://servicio.monster.com/", "consultarAsientosOcupadosResponse");
     private final static QName _ConsultarAsientosPorLocalidad_QNAME = new QName("http://servicio.monster.com/", "consultarAsientosPorLocalidad");
     private final static QName _ConsultarAsientosPorLocalidadResponse_QNAME = new QName("http://servicio.monster.com/", "consultarAsientosPorLocalidadResponse");
     private final static QName _ConsultarEstadio_QNAME = new QName("http://servicio.monster.com/", "consultarEstadio");
@@ -202,6 +204,22 @@ public class ObjectFactory {
      */
     public ComprarBoletosResponse createComprarBoletosResponse() {
         return new ComprarBoletosResponse();
+    }
+
+    /**
+     * Create an instance of {@link ConsultarAsientosOcupados }
+     * 
+     */
+    public ConsultarAsientosOcupados createConsultarAsientosOcupados() {
+        return new ConsultarAsientosOcupados();
+    }
+
+    /**
+     * Create an instance of {@link ConsultarAsientosOcupadosResponse }
+     * 
+     */
+    public ConsultarAsientosOcupadosResponse createConsultarAsientosOcupadosResponse() {
+        return new ConsultarAsientosOcupadosResponse();
     }
 
     /**
@@ -637,6 +655,14 @@ public class ObjectFactory {
     }
 
     /**
+     * Create an instance of {@link DetalleVenta }
+     * 
+     */
+    public DetalleVenta createDetalleVenta() {
+        return new DetalleVenta();
+    }
+
+    /**
      * Create an instance of {@link DetalleCompraRequest }
      * 
      */
@@ -858,6 +884,32 @@ public class ObjectFactory {
     @XmlElementDecl(namespace = "http://servicio.monster.com/", name = "comprarBoletosResponse")
     public JAXBElement<ComprarBoletosResponse> createComprarBoletosResponse(ComprarBoletosResponse value) {
         return new JAXBElement<ComprarBoletosResponse>(_ComprarBoletosResponse_QNAME, ComprarBoletosResponse.class, null, value);
+    }
+
+    /**
+     * Create an instance of {@link JAXBElement }{@code <}{@link ConsultarAsientosOcupados }{@code >}
+     * 
+     * @param value
+     *     Java instance representing xml element's value.
+     * @return
+     *     the new instance of {@link JAXBElement }{@code <}{@link ConsultarAsientosOcupados }{@code >}
+     */
+    @XmlElementDecl(namespace = "http://servicio.monster.com/", name = "consultarAsientosOcupados")
+    public JAXBElement<ConsultarAsientosOcupados> createConsultarAsientosOcupados(ConsultarAsientosOcupados value) {
+        return new JAXBElement<ConsultarAsientosOcupados>(_ConsultarAsientosOcupados_QNAME, ConsultarAsientosOcupados.class, null, value);
+    }
+
+    /**
+     * Create an instance of {@link JAXBElement }{@code <}{@link ConsultarAsientosOcupadosResponse }{@code >}
+     * 
+     * @param value
+     *     Java instance representing xml element's value.
+     * @return
+     *     the new instance of {@link JAXBElement }{@code <}{@link ConsultarAsientosOcupadosResponse }{@code >}
+     */
+    @XmlElementDecl(namespace = "http://servicio.monster.com/", name = "consultarAsientosOcupadosResponse")
+    public JAXBElement<ConsultarAsientosOcupadosResponse> createConsultarAsientosOcupadosResponse(ConsultarAsientosOcupadosResponse value) {
+        return new JAXBElement<ConsultarAsientosOcupadosResponse>(_ConsultarAsientosOcupadosResponse_QNAME, ConsultarAsientosOcupadosResponse.class, null, value);
     }
 
     /**

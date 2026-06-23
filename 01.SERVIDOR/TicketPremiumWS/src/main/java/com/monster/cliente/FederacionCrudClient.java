@@ -15,6 +15,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPEnvelope;
 import jakarta.xml.soap.SOAPMessage;
 import jakarta.xml.soap.SOAPPart;
+import jakarta.xml.ws.BindingProvider;
 import jakarta.xml.ws.Dispatch;
 import jakarta.xml.ws.Service;
 import jakarta.xml.ws.soap.SOAPBinding;
@@ -47,8 +48,9 @@ public class FederacionCrudClient {
             QName serviceQName = new QName(NAMESPACE, SERVICE_NAME);
             QName portQName = new QName(NAMESPACE, PORT_NAME);
             Service service = Service.create(wsdl, serviceQName);
-            service.addPort(portQName, SOAPBinding.SOAP11HTTP_BINDING, ENDPOINT);
             this.dispatch = service.createDispatch(portQName, SOAPMessage.class, Service.Mode.MESSAGE);
+            ((BindingProvider) this.dispatch).getRequestContext().put(
+                BindingProvider.ENDPOINT_ADDRESS_PROPERTY, ENDPOINT);
             LOGGER.info("FederacionCrudClient inicializado");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error al inicializar FederacionCrudClient", e);
@@ -250,9 +252,9 @@ public class FederacionCrudClient {
 
     public List<Asiento> consultarAsientosPorLocalidad(Integer idLocalidad) {
         try {
-            String request = "<consultarAsientosPorLocalidad xmlns=\"" + NAMESPACE + "\">"
+            String request = "<ns1:consultarAsientosPorLocalidad xmlns:ns1=\"" + NAMESPACE + "\">"
                 + "<idLocalidad>" + idLocalidad + "</idLocalidad>"
-                + "</consultarAsientosPorLocalidad>";
+                + "</ns1:consultarAsientosPorLocalidad>";
             String responseXml = invokeSoap(request);
             return parseAsientosFromXml(responseXml);
         } catch (Exception e) {
@@ -364,9 +366,10 @@ public class FederacionCrudClient {
             SOAPPart sp = msg.getSOAPPart();
             SOAPEnvelope env = sp.getEnvelope();
             SOAPBody body = env.getBody();
+            javax.xml.parsers.DocumentBuilderFactory dbf = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+            dbf.setNamespaceAware(true);
             body.addDocument(
-                javax.xml.parsers.DocumentBuilderFactory.newInstance()
-                    .newDocumentBuilder()
+                dbf.newDocumentBuilder()
                     .parse(new ByteArrayInputStream(requestBodyXml.getBytes("UTF-8")))
             );
             msg.saveChanges();
