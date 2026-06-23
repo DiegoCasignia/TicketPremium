@@ -160,6 +160,11 @@ public class TicketPremiumServiceClient {
         requestWS.setNombre(compraRequest.getNombre());
         requestWS.setTelefono(compraRequest.getTelefono());
         requestWS.setCedula(compraRequest.getCedula());
+        requestWS.setOpcionPago(compraRequest.getOpcionPago());
+        requestWS.setPlazo(compraRequest.getPlazo());
+        if ("credito".equals(compraRequest.getOpcionPago())) {
+            requestWS.setEdad(compraRequest.getEdad());
+        }
         
         // Convertir detalles
         for (CompraRequest.DetalleCompra detalle : compraRequest.getDetalles()) {
@@ -187,6 +192,24 @@ public class TicketPremiumServiceClient {
         factura.setSubtotal(facturaWS.getSubtotal());
         factura.setIva(facturaWS.getIva());
         factura.setTotal(facturaWS.getTotal());
+        factura.setOpcionPago(facturaWS.getOpcionPago());
+        factura.setPlazo(facturaWS.getPlazo());
+        
+        // Convertir tabla de amortización
+        if (facturaWS.getTablaAmortizacion() != null) {
+            List<Amortizacion> amortizaciones = new ArrayList<>();
+            for (com.ticketpremium.cliente.servicio.Amortizacion aWS : facturaWS.getTablaAmortizacion()) {
+                Amortizacion a = new Amortizacion();
+                a.setNumeroCuota(aWS.getNumeroCuota());
+                a.setFechaPago(aWS.getFechaPago());
+                a.setValorCuota(aWS.getValorCuota());
+                a.setInteres(aWS.getInteres());
+                a.setCapital(aWS.getCapital());
+                a.setSaldo(aWS.getSaldo());
+                amortizaciones.add(a);
+            }
+            factura.setTablaAmortizacion(amortizaciones);
+        }
         
         // Convertir detalles de factura
         List<Factura.DetalleFactura> detalles = new ArrayList<>();

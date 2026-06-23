@@ -16,6 +16,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,14 @@ public class CompraBean implements Serializable {
     private String nombre;
     private String telefono;
     private String cedula;
+    private Integer edad;
+    
+    // Opción de pago
+    private String opcionPago;
+    private Integer plazo;
+    private List<Integer> plazosDisponibles;
+    
+    private Factura ultimaFactura;
     
     // Para agregar al carrito
     private String localidadSeleccionada;
@@ -61,6 +70,11 @@ public class CompraBean implements Serializable {
         nombre = "";
         telefono = "";
         cedula = "";
+        edad = null;
+        opcionPago = "efectivo";
+        plazo = null;
+        plazosDisponibles = new ArrayList<>();
+        for (int i = 3; i <= 18; i++) plazosDisponibles.add(i);
         asientosSeleccionados = new HashSet<>();
         asientosSeleccionadosStr = "";
     }
@@ -293,11 +307,25 @@ public class CompraBean implements Serializable {
             return null;
         }
         
+        if ("credito".equals(opcionPago)) {
+            if (edad == null || edad <= 14) {
+                FacesUtils.addErrorMessage("Para crédito directo debe ser mayor a 14 años");
+                return null;
+            }
+            if (plazo == null || plazo < 3 || plazo > 18) {
+                FacesUtils.addErrorMessage("El plazo debe ser entre 3 y 18 meses");
+                return null;
+            }
+        }
+        
         CompraRequest request = new CompraRequest();
         request.setCodigoPartido(partido.getCodigo());
         request.setNombre(nombre.trim());
         request.setTelefono(telefono.trim());
         request.setCedula(cedula.trim());
+        request.setOpcionPago(opcionPago);
+        request.setPlazo(plazo);
+        request.setEdad(edad);
         
         // Enviar un DetalleCompra por cada asiento con cantidad=1
         for (ItemCarrito item : itemsCarrito) {
@@ -307,8 +335,9 @@ public class CompraBean implements Serializable {
         }
         
         try {
-            factura = serviceClient.comprarBoletos(request);
-            if (factura != null) {
+            ultimaFactura = serviceClient.comprarBoletos(request);
+            if (ultimaFactura != null) {
+                factura = ultimaFactura;
                 // Enriquecer factura con números de asiento del carrito
                 List<Factura.DetalleFactura> detallesEnriquecidos = new ArrayList<>();
                 int idx = 0;
@@ -460,6 +489,42 @@ public class CompraBean implements Serializable {
 
     public Set<String> getAsientosOcupados() {
         return asientosOcupados;
+    }
+
+    public Integer getEdad() {
+        return edad;
+    }
+
+    public void setEdad(Integer edad) {
+        this.edad = edad;
+    }
+
+    public String getOpcionPago() {
+        return opcionPago;
+    }
+
+    public void setOpcionPago(String opcionPago) {
+        this.opcionPago = opcionPago;
+    }
+
+    public Integer getPlazo() {
+        return plazo;
+    }
+
+    public void setPlazo(Integer plazo) {
+        this.plazo = plazo;
+    }
+
+    public List<Integer> getPlazosDisponibles() {
+        return plazosDisponibles;
+    }
+
+    public Factura getUltimaFactura() {
+        return ultimaFactura;
+    }
+
+    public void setUltimaFactura(Factura ultimaFactura) {
+        this.ultimaFactura = ultimaFactura;
     }
     
     // Clase interna para items del carrito

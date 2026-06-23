@@ -7,6 +7,7 @@ import com.monster.dao.DetalleCompraDAO;
 import com.monster.excepcion.CompraException;
 import com.monster.excepcion.PartidoNoEncontradoException;
 import com.monster.excepcion.SinDisponibilidadException;
+import com.monster.modelo.Amortizacion;
 import com.monster.modelo.Asiento;
 import com.monster.modelo.Compra;
 import com.monster.modelo.CompraRequest;
@@ -20,6 +21,9 @@ import com.monster.modelo.ReporteVentas;
 import com.monster.modelo.Usuario;
 import jakarta.jws.WebService;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -169,11 +173,62 @@ public class TicketPremiumServiceImpl implements TicketPremiumService {
         }
         compra.calcularTotales();
         compra.setEstado("COMPLETADA");
+        compra.setOpcionPago(compraRequest.getOpcionPago());
+        compra.setPlazo(compraRequest.getPlazo());
         compra = compraDAO.guardarCompra(compra);
         detalleCompraDAO.guardarDetalles(compra.getDetalles(), compra.getIdCompra(), codigoPartido);
         cachePartidos = null;
+
         Factura factura = Factura.fromCompra(compra, partido.getEquipoLocal(), partido.getEquipoVisitante());
+
+        // Si es crédito, generar tabla de amortización
+        if ("credito".equals(compraRequest.getOpcionPago())) {
+            factura.setTablaAmortizacion(
+                generarTablaAmortizacion(compra.getTotal(), compraRequest.getPlazo(), compra.getFechaCompra().toLocalDate())
+            );
+        }
+
         return factura;
+    }
+
+    /**
+     * Genera la tabla de amortización para crédito directo.
+     * Tasa anual: 16.5% → tasa mensual: 16.5/12 = 1.375%
+     * Método: cuota fija (francés)
+     */
+    private List<Amortizacion> generarTablaAmortizacion(BigDecimal monto, int plazoMeses, LocalDate fechaInicio) {
+        List<Amortizacion> tabla = new ArrayList<>();
+        BigDecimal tasaAnual = new BigDecimal("0.165");
+        BigDecimal tasaMensual = tasaAnual.divide(new BigDecimal("12"), 10, RoundingMode.HALF_UP);
+
+        // Calcular cuota fija: P * (r * (1+r)^n) / ((1+r)^n - 1)
+        BigDecimal uno = BigDecimal.ONE;
+        BigDecimal unoMasR = uno.add(tasaMensual);
+        BigDecimal potencia = unoMasR.pow(plazoMeses);
+        BigDecimal numerador = tasaMensual.multiply(potencia);
+        BigDecimal denominador = potencia.subtract(uno);
+        BigDecimal cuota = monto.multiply(numerador).divide(denominador, 2, RoundingMode.HALF_UP);
+
+        BigDecimal saldo = monto;
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        for (int i = 1; i <= plazoMeses; i++) {
+            BigDecimal interes = saldo.multiply(tasaMensual).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal capital = cuota.subtract(interes);
+            saldo = saldo.subtract(capital).setScale(2, RoundingMode.HALF_UP);
+            // Última cuota: ajustar saldo a cero
+            if (i == plazoMeses) {
+                capital = capital.add(saldo);
+                cuota = capital.add(interes);
+                saldo = BigDecimal.ZERO;
+            }
+
+            String fechaPago = fechaInicio.plusMonths(i).format(fmt);
+
+            tabla.add(new Amortizacion(i, fechaPago, cuota, interes, capital, saldo));
+        }
+
+        return tabla;
     }
 
     @Override
@@ -384,6 +439,20 @@ public class TicketPremiumServiceImpl implements TicketPremiumService {
                 throw new CompraException("Código de localidad inválido");
             if (detalle.getCantidad() == null || detalle.getCantidad() <= 0)
                 throw new CompraException("La cantidad debe ser mayor a 0");
+        }
+        // Validar crédito directo
+        String opcionPago = request.getOpcionPago();
+        if (opcionPago != null && !opcionPago.isEmpty()
+            && !"efectivo".equals(opcionPago) && !"credito".equals(opcionPago)) {
+            throw new CompraException("Opción de pago inválida: " + opcionPago);
+        }
+        if ("credito".equals(opcionPago)) {
+            if (request.getEdad() == null || request.getEdad() <= 14) {
+                throw new CompraException("Para crédito directo debe ser mayor a 14 años");
+            }
+            if (request.getPlazo() == null || request.getPlazo() < 3 || request.getPlazo() > 18) {
+                throw new CompraException("El plazo debe ser entre 3 y 18 meses");
+            }
         }
     }
 }

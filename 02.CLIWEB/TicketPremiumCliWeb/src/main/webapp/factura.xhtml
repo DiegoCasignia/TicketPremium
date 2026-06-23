@@ -83,6 +83,59 @@
                 </tfoot>
             </table>
             
+            <div class="factura-info-pago">
+                <p><strong>Forma de Pago:</strong> 
+                    #{compraBean.factura.opcionPago eq 'credito' ? 'Crédito Directo' : 'Efectivo'}</p>
+                <ui:fragment rendered="#{compraBean.factura.opcionPago eq 'credito'}">
+                    <p><strong>Plazo:</strong> #{compraBean.factura.plazo} meses</p>
+                    <p><strong>Tasa de Interés:</strong> 16.5% anual</p>
+                </ui:fragment>
+            </div>
+
+            <ui:fragment rendered="#{compraBean.factura.opcionPago eq 'credito' and not empty compraBean.factura.tablaAmortizacion}">
+                <h3>Tabla de Amortización</h3>
+                <table class="factura-detalle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha de Pago</th>
+                            <th>Valor Cuota</th>
+                            <th>Interés</th>
+                            <th>Capital</th>
+                            <th>Saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{compraBean.factura.tablaAmortizacion}" var="cuota">
+                            <tr>
+                                <td class="text-center">#{cuota.numeroCuota}</td>
+                                <td class="text-center">#{cuota.fechaPago}</td>
+                                <td class="text-right">
+                                    <h:outputText value="#{cuota.valorCuota}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                                <td class="text-right">
+                                    <h:outputText value="#{cuota.interes}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                                <td class="text-right">
+                                    <h:outputText value="#{cuota.capital}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                                <td class="text-right">
+                                    <h:outputText value="#{cuota.saldo}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+                </table>
+            </ui:fragment>
+
             <div class="factura-footer">
                 <p>¡Gracias por su compra!</p>
             </div>

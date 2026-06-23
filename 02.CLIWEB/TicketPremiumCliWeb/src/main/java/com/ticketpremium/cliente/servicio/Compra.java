@@ -31,6 +31,8 @@ import jakarta.xml.bind.annotation.XmlType;
  *         &lt;element name="nombre" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="telefono" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="cedula" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="opcionPago" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="plazo" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -51,7 +53,9 @@ import jakarta.xml.bind.annotation.XmlType;
     "detalles",
     "nombre",
     "telefono",
-    "cedula"
+    "cedula",
+    "opcionPago",
+    "plazo"
 })
 public class Compra {
 
@@ -67,6 +71,8 @@ public class Compra {
     protected String nombre;
     protected String telefono;
     protected String cedula;
+    protected String opcionPago;
+    protected Integer plazo;
 
     /**
      * Obtiene el valor de la propiedad idCompra.
@@ -335,6 +341,54 @@ public class Compra {
      */
     public void setCedula(String value) {
         this.cedula = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad opcionPago.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getOpcionPago() {
+        return opcionPago;
+    }
+
+    /**
+     * Define el valor de la propiedad opcionPago.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setOpcionPago(String value) {
+        this.opcionPago = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad plazo.
+     * 
+     * @return
+     *     possible object is
+     *     {@link Integer }
+     *     
+     */
+    public Integer getPlazo() {
+        return plazo;
+    }
+
+    /**
+     * Define el valor de la propiedad plazo.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link Integer }
+     *     
+     */
+    public void setPlazo(Integer value) {
+        this.plazo = value;
     }
 
 }

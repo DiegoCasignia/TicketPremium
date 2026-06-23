@@ -9,6 +9,7 @@ import jakarta.jws.WebService;
 import jakarta.xml.bind.annotation.XmlSeeAlso;
 import jakarta.xml.ws.Action;
 import jakarta.xml.ws.FaultAction;
+import jakarta.xml.ws.Holder;
 import jakarta.xml.ws.RequestWrapper;
 import jakarta.xml.ws.ResponseWrapper;
 
@@ -25,6 +26,62 @@ import jakarta.xml.ws.ResponseWrapper;
 })
 public interface TicketPremiumService {
 
+
+    /**
+     * 
+     * @param codigoPartido
+     * @return
+     *     returns com.ticketpremium.cliente.servicio.ReporteVentas
+     * @throws PartidoNoEncontradoException
+     */
+    @WebMethod
+    @WebResult(name = "reporteVentas", targetNamespace = "")
+    @RequestWrapper(localName = "generarReporteVentas", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.GenerarReporteVentas")
+    @ResponseWrapper(localName = "generarReporteVentasResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.GenerarReporteVentasResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/generarReporteVentasRequest", output = "http://servicio.monster.com/TicketPremiumService/generarReporteVentasResponse", fault = {
+        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/generarReporteVentas/Fault/PartidoNoEncontradoException")
+    })
+    public ReporteVentas generarReporteVentas(
+        @WebParam(name = "codigoPartido", targetNamespace = "")
+        Integer codigoPartido)
+        throws PartidoNoEncontradoException
+    ;
+
+    /**
+     * 
+     * @return
+     *     returns java.util.List<com.ticketpremium.cliente.servicio.Compra>
+     */
+    @WebMethod
+    @WebResult(name = "compra", targetNamespace = "")
+    @RequestWrapper(localName = "consultarHistorialCompras", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarHistorialCompras")
+    @ResponseWrapper(localName = "consultarHistorialComprasResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarHistorialComprasResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarHistorialComprasRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarHistorialComprasResponse")
+    public List<Compra> consultarHistorialCompras();
+
+    /**
+     * 
+     * @param compraRequest
+     * @return
+     *     returns com.ticketpremium.cliente.servicio.Factura
+     * @throws PartidoNoEncontradoException
+     * @throws SinDisponibilidadException
+     * @throws CompraException
+     */
+    @WebMethod
+    @WebResult(name = "factura", targetNamespace = "")
+    @RequestWrapper(localName = "comprarBoletos", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ComprarBoletos")
+    @ResponseWrapper(localName = "comprarBoletosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ComprarBoletosResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/comprarBoletosRequest", output = "http://servicio.monster.com/TicketPremiumService/comprarBoletosResponse", fault = {
+        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/comprarBoletos/Fault/PartidoNoEncontradoException"),
+        @FaultAction(className = SinDisponibilidadException.class, value = "http://servicio.monster.com/TicketPremiumService/comprarBoletos/Fault/SinDisponibilidadException"),
+        @FaultAction(className = CompraException.class, value = "http://servicio.monster.com/TicketPremiumService/comprarBoletos/Fault/CompraException")
+    })
+    public Factura comprarBoletos(
+        @WebParam(name = "compraRequest", targetNamespace = "")
+        CompraRequest compraRequest)
+        throws CompraException, PartidoNoEncontradoException, SinDisponibilidadException
+    ;
 
     /**
      * 
@@ -60,43 +117,76 @@ public interface TicketPremiumService {
 
     /**
      * 
-     * @param compraRequest
      * @return
-     *     returns com.ticketpremium.cliente.servicio.Factura
-     * @throws CompraException
-     * @throws SinDisponibilidadException
-     * @throws PartidoNoEncontradoException
+     *     returns java.util.List<com.ticketpremium.cliente.servicio.PartidoFutbol>
      */
     @WebMethod
-    @WebResult(name = "factura", targetNamespace = "")
-    @RequestWrapper(localName = "comprarBoletos", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ComprarBoletos")
-    @ResponseWrapper(localName = "comprarBoletosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ComprarBoletosResponse")
-    @Action(input = "http://servicio.monster.com/TicketPremiumService/comprarBoletosRequest", output = "http://servicio.monster.com/TicketPremiumService/comprarBoletosResponse", fault = {
-        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/comprarBoletos/Fault/PartidoNoEncontradoException"),
-        @FaultAction(className = SinDisponibilidadException.class, value = "http://servicio.monster.com/TicketPremiumService/comprarBoletos/Fault/SinDisponibilidadException"),
-        @FaultAction(className = CompraException.class, value = "http://servicio.monster.com/TicketPremiumService/comprarBoletos/Fault/CompraException")
-    })
-    public Factura comprarBoletos(
-        @WebParam(name = "compraRequest", targetNamespace = "")
-        CompraRequest compraRequest)
-        throws CompraException, PartidoNoEncontradoException, SinDisponibilidadException
-    ;
+    @WebResult(name = "partido", targetNamespace = "")
+    @RequestWrapper(localName = "consultarTodosLosPartidos", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarTodosLosPartidos")
+    @ResponseWrapper(localName = "consultarTodosLosPartidosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarTodosLosPartidosResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarTodosLosPartidosRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarTodosLosPartidosResponse")
+    public List<PartidoFutbol> consultarTodosLosPartidos();
+
+    /**
+     * 
+     * @param localidad
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "actualizarLocalidad", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarLocalidad")
+    @ResponseWrapper(localName = "actualizarLocalidadResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarLocalidadResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/actualizarLocalidadRequest", output = "http://servicio.monster.com/TicketPremiumService/actualizarLocalidadResponse")
+    public boolean actualizarLocalidad(
+        @WebParam(name = "localidad", targetNamespace = "")
+        Localidad localidad);
+
+    /**
+     * 
+     * @param idLocalidad
+     * @return
+     *     returns java.util.List<com.ticketpremium.cliente.servicio.Asiento>
+     */
+    @WebMethod
+    @WebResult(name = "asiento", targetNamespace = "")
+    @RequestWrapper(localName = "consultarAsientosPorLocalidad", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarAsientosPorLocalidad")
+    @ResponseWrapper(localName = "consultarAsientosPorLocalidadResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarAsientosPorLocalidadResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarAsientosPorLocalidadRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarAsientosPorLocalidadResponse")
+    public List<Asiento> consultarAsientosPorLocalidad(
+        @WebParam(name = "idLocalidad", targetNamespace = "")
+        Integer idLocalidad);
+
+    /**
+     * 
+     * @param idEstadio
+     * @return
+     *     returns java.util.List<com.ticketpremium.cliente.servicio.Localidad>
+     */
+    @WebMethod
+    @WebResult(name = "localidad", targetNamespace = "")
+    @RequestWrapper(localName = "consultarLocalidadesPorEstadio", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarLocalidadesPorEstadio")
+    @ResponseWrapper(localName = "consultarLocalidadesPorEstadioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarLocalidadesPorEstadioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarLocalidadesPorEstadioRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarLocalidadesPorEstadioResponse")
+    public List<Localidad> consultarLocalidadesPorEstadio(
+        @WebParam(name = "idEstadio", targetNamespace = "")
+        Integer idEstadio);
 
     /**
      * 
      * @param codigoPartido
      * @return
-     *     returns com.ticketpremium.cliente.servicio.ReporteVentas
+     *     returns com.ticketpremium.cliente.servicio.PartidoFutbol
      * @throws PartidoNoEncontradoException
      */
     @WebMethod
-    @WebResult(name = "reporteVentas", targetNamespace = "")
-    @RequestWrapper(localName = "generarReporteVentas", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.GenerarReporteVentas")
-    @ResponseWrapper(localName = "generarReporteVentasResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.GenerarReporteVentasResponse")
-    @Action(input = "http://servicio.monster.com/TicketPremiumService/generarReporteVentasRequest", output = "http://servicio.monster.com/TicketPremiumService/generarReporteVentasResponse", fault = {
-        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/generarReporteVentas/Fault/PartidoNoEncontradoException")
+    @WebResult(name = "partido", targetNamespace = "")
+    @RequestWrapper(localName = "consultarPartido", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarPartido")
+    @ResponseWrapper(localName = "consultarPartidoResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarPartidoResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarPartidoRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarPartidoResponse", fault = {
+        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/consultarPartido/Fault/PartidoNoEncontradoException")
     })
-    public ReporteVentas generarReporteVentas(
+    public PartidoFutbol consultarPartido(
         @WebParam(name = "codigoPartido", targetNamespace = "")
         Integer codigoPartido)
         throws PartidoNoEncontradoException
@@ -104,14 +194,264 @@ public interface TicketPremiumService {
 
     /**
      * 
-     * @return
-     *     returns java.util.List<com.ticketpremium.cliente.servicio.Compra>
+     * @param estadio
      */
     @WebMethod
-    @WebResult(name = "compra", targetNamespace = "")
-    @RequestWrapper(localName = "consultarHistorialCompras", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarHistorialCompras")
-    @ResponseWrapper(localName = "consultarHistorialComprasResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarHistorialComprasResponse")
-    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarHistorialComprasRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarHistorialComprasResponse")
-    public List<Compra> consultarHistorialCompras();
+    @RequestWrapper(localName = "insertarEstadio", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarEstadio")
+    @ResponseWrapper(localName = "insertarEstadioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarEstadioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/insertarEstadioRequest", output = "http://servicio.monster.com/TicketPremiumService/insertarEstadioResponse")
+    public void insertarEstadio(
+        @WebParam(name = "estadio", targetNamespace = "", mode = WebParam.Mode.INOUT)
+        Holder<Estadio> estadio);
+
+    /**
+     * 
+     * @param idEstadio
+     * @return
+     *     returns com.ticketpremium.cliente.servicio.Estadio
+     */
+    @WebMethod
+    @WebResult(name = "estadio", targetNamespace = "")
+    @RequestWrapper(localName = "consultarEstadio", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarEstadio")
+    @ResponseWrapper(localName = "consultarEstadioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarEstadioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarEstadioRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarEstadioResponse")
+    public Estadio consultarEstadio(
+        @WebParam(name = "idEstadio", targetNamespace = "")
+        Integer idEstadio);
+
+    /**
+     * 
+     * @param partido
+     * @return
+     *     returns boolean
+     * @throws PartidoNoEncontradoException
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "actualizarPartido", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarPartido")
+    @ResponseWrapper(localName = "actualizarPartidoResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarPartidoResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/actualizarPartidoRequest", output = "http://servicio.monster.com/TicketPremiumService/actualizarPartidoResponse", fault = {
+        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/actualizarPartido/Fault/PartidoNoEncontradoException")
+    })
+    public boolean actualizarPartido(
+        @WebParam(name = "partido", targetNamespace = "")
+        PartidoFutbol partido)
+        throws PartidoNoEncontradoException
+    ;
+
+    /**
+     * 
+     * @param codigoPartido
+     * @return
+     *     returns boolean
+     * @throws PartidoNoEncontradoException
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "eliminarPartido", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarPartido")
+    @ResponseWrapper(localName = "eliminarPartidoResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarPartidoResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/eliminarPartidoRequest", output = "http://servicio.monster.com/TicketPremiumService/eliminarPartidoResponse", fault = {
+        @FaultAction(className = PartidoNoEncontradoException.class, value = "http://servicio.monster.com/TicketPremiumService/eliminarPartido/Fault/PartidoNoEncontradoException")
+    })
+    public boolean eliminarPartido(
+        @WebParam(name = "codigoPartido", targetNamespace = "")
+        Integer codigoPartido)
+        throws PartidoNoEncontradoException
+    ;
+
+    /**
+     * 
+     * @param idLocalidad
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "eliminarLocalidad", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarLocalidad")
+    @ResponseWrapper(localName = "eliminarLocalidadResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarLocalidadResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/eliminarLocalidadRequest", output = "http://servicio.monster.com/TicketPremiumService/eliminarLocalidadResponse")
+    public boolean eliminarLocalidad(
+        @WebParam(name = "idLocalidad", targetNamespace = "")
+        Integer idLocalidad);
+
+    /**
+     * 
+     * @param idEstadio
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "eliminarEstadio", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarEstadio")
+    @ResponseWrapper(localName = "eliminarEstadioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarEstadioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/eliminarEstadioRequest", output = "http://servicio.monster.com/TicketPremiumService/eliminarEstadioResponse")
+    public boolean eliminarEstadio(
+        @WebParam(name = "idEstadio", targetNamespace = "")
+        Integer idEstadio);
+
+    /**
+     * 
+     * @return
+     *     returns java.util.List<com.ticketpremium.cliente.servicio.Estadio>
+     */
+    @WebMethod
+    @WebResult(name = "estadio", targetNamespace = "")
+    @RequestWrapper(localName = "consultarEstadios", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarEstadios")
+    @ResponseWrapper(localName = "consultarEstadiosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarEstadiosResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarEstadiosRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarEstadiosResponse")
+    public List<Estadio> consultarEstadios();
+
+    /**
+     * 
+     * @param localidad
+     */
+    @WebMethod
+    @RequestWrapper(localName = "insertarLocalidad", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarLocalidad")
+    @ResponseWrapper(localName = "insertarLocalidadResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarLocalidadResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/insertarLocalidadRequest", output = "http://servicio.monster.com/TicketPremiumService/insertarLocalidadResponse")
+    public void insertarLocalidad(
+        @WebParam(name = "localidad", targetNamespace = "", mode = WebParam.Mode.INOUT)
+        Holder<Localidad> localidad);
+
+    /**
+     * 
+     * @param estadio
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "actualizarEstadio", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarEstadio")
+    @ResponseWrapper(localName = "actualizarEstadioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarEstadioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/actualizarEstadioRequest", output = "http://servicio.monster.com/TicketPremiumService/actualizarEstadioResponse")
+    public boolean actualizarEstadio(
+        @WebParam(name = "estadio", targetNamespace = "")
+        Estadio estadio);
+
+    /**
+     * 
+     * @param partido
+     */
+    @WebMethod
+    @RequestWrapper(localName = "insertarPartido", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarPartido")
+    @ResponseWrapper(localName = "insertarPartidoResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarPartidoResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/insertarPartidoRequest", output = "http://servicio.monster.com/TicketPremiumService/insertarPartidoResponse")
+    public void insertarPartido(
+        @WebParam(name = "partido", targetNamespace = "", mode = WebParam.Mode.INOUT)
+        Holder<PartidoFutbol> partido);
+
+    /**
+     * 
+     * @param usuario
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "actualizarUsuario", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarUsuario")
+    @ResponseWrapper(localName = "actualizarUsuarioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ActualizarUsuarioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/actualizarUsuarioRequest", output = "http://servicio.monster.com/TicketPremiumService/actualizarUsuarioResponse")
+    public boolean actualizarUsuario(
+        @WebParam(name = "usuario", targetNamespace = "")
+        Usuario usuario);
+
+    /**
+     * 
+     * @param idUsuario
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "eliminarUsuario", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarUsuario")
+    @ResponseWrapper(localName = "eliminarUsuarioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarUsuarioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/eliminarUsuarioRequest", output = "http://servicio.monster.com/TicketPremiumService/eliminarUsuarioResponse")
+    public boolean eliminarUsuario(
+        @WebParam(name = "idUsuario", targetNamespace = "")
+        Integer idUsuario);
+
+    /**
+     * 
+     * @param idAsiento
+     * @return
+     *     returns boolean
+     */
+    @WebMethod
+    @WebResult(name = "resultado", targetNamespace = "")
+    @RequestWrapper(localName = "eliminarAsiento", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarAsiento")
+    @ResponseWrapper(localName = "eliminarAsientoResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.EliminarAsientoResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/eliminarAsientoRequest", output = "http://servicio.monster.com/TicketPremiumService/eliminarAsientoResponse")
+    public boolean eliminarAsiento(
+        @WebParam(name = "idAsiento", targetNamespace = "")
+        Integer idAsiento);
+
+    /**
+     * 
+     * @return
+     *     returns java.util.List<com.ticketpremium.cliente.servicio.Usuario>
+     */
+    @WebMethod
+    @WebResult(name = "usuario", targetNamespace = "")
+    @RequestWrapper(localName = "consultarUsuarios", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarUsuarios")
+    @ResponseWrapper(localName = "consultarUsuariosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarUsuariosResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarUsuariosRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarUsuariosResponse")
+    public List<Usuario> consultarUsuarios();
+
+    /**
+     * 
+     * @param asiento
+     */
+    @WebMethod
+    @RequestWrapper(localName = "insertarAsiento", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarAsiento")
+    @ResponseWrapper(localName = "insertarAsientoResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarAsientoResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/insertarAsientoRequest", output = "http://servicio.monster.com/TicketPremiumService/insertarAsientoResponse")
+    public void insertarAsiento(
+        @WebParam(name = "asiento", targetNamespace = "", mode = WebParam.Mode.INOUT)
+        Holder<Asiento> asiento);
+
+    /**
+     * 
+     * @param idUsuario
+     * @return
+     *     returns com.ticketpremium.cliente.servicio.Usuario
+     */
+    @WebMethod
+    @WebResult(name = "usuario", targetNamespace = "")
+    @RequestWrapper(localName = "consultarUsuario", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarUsuario")
+    @ResponseWrapper(localName = "consultarUsuarioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarUsuarioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarUsuarioRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarUsuarioResponse")
+    public Usuario consultarUsuario(
+        @WebParam(name = "idUsuario", targetNamespace = "")
+        Integer idUsuario);
+
+    /**
+     * 
+     * @param usuario
+     */
+    @WebMethod
+    @RequestWrapper(localName = "insertarUsuario", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarUsuario")
+    @ResponseWrapper(localName = "insertarUsuarioResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.InsertarUsuarioResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/insertarUsuarioRequest", output = "http://servicio.monster.com/TicketPremiumService/insertarUsuarioResponse")
+    public void insertarUsuario(
+        @WebParam(name = "usuario", targetNamespace = "", mode = WebParam.Mode.INOUT)
+        Holder<Usuario> usuario);
+
+    /**
+     * 
+     * @param codigoLocalidad
+     * @param codigoPartido
+     * @return
+     *     returns java.util.List<java.lang.String>
+     */
+    @WebMethod
+    @WebResult(name = "asientoOcupado", targetNamespace = "")
+    @RequestWrapper(localName = "consultarAsientosOcupados", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarAsientosOcupados")
+    @ResponseWrapper(localName = "consultarAsientosOcupadosResponse", targetNamespace = "http://servicio.monster.com/", className = "com.ticketpremium.cliente.servicio.ConsultarAsientosOcupadosResponse")
+    @Action(input = "http://servicio.monster.com/TicketPremiumService/consultarAsientosOcupadosRequest", output = "http://servicio.monster.com/TicketPremiumService/consultarAsientosOcupadosResponse")
+    public List<String> consultarAsientosOcupados(
+        @WebParam(name = "codigoPartido", targetNamespace = "")
+        Integer codigoPartido,
+        @WebParam(name = "codigoLocalidad", targetNamespace = "")
+        String codigoLocalidad);
 
 }

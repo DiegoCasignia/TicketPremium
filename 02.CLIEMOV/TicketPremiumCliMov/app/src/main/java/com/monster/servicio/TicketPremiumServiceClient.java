@@ -200,6 +200,22 @@ public class TicketPremiumServiceClient {
             }
             reporte.setResumenLocalidades(resumen);
             
+            // Convertir detalle de ventas
+            List<ReporteVentas.DetalleVenta> detalleVentas = new ArrayList<>();
+            for (com.ticketpremium.cliente.servicio.DetalleVenta dvWS : 
+                 reporteWS.getDetalleVentas()) {
+                ReporteVentas.DetalleVenta dv = new ReporteVentas.DetalleVenta();
+                dv.setNombre(dvWS.getNombre());
+                dv.setTelefono(dvWS.getTelefono());
+                dv.setCedula(dvWS.getCedula());
+                dv.setLocalidad(dvWS.getLocalidad());
+                dv.setCantidad(dvWS.getCantidad());
+                dv.setAsientos(dvWS.getAsientos());
+                dv.setSubtotal(dvWS.getSubtotal());
+                detalleVentas.add(dv);
+            }
+            reporte.setDetalleVentas(detalleVentas);
+            
             System.out.println("✓ Reporte generado");
             return reporte;
             

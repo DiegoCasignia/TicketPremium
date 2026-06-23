@@ -679,6 +679,14 @@ public class ObjectFactory {
     }
 
     /**
+     * Create an instance of {@link Amortizacion }
+     * 
+     */
+    public Amortizacion createAmortizacion() {
+        return new Amortizacion();
+    }
+
+    /**
      * Create an instance of {@link JAXBElement }{@code <}{@link String }{@code >}
      * 
      * @param value

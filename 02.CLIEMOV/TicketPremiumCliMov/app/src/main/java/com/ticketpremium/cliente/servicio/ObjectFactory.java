@@ -205,6 +205,14 @@ public class ObjectFactory {
     }
 
     /**
+     * Create an instance of {@link DetalleVenta }
+     * 
+     */
+    public DetalleVenta createDetalleVenta() {
+        return new DetalleVenta();
+    }
+
+    /**
      * Create an instance of {@link DetalleCompraRequest }
      * 
      */

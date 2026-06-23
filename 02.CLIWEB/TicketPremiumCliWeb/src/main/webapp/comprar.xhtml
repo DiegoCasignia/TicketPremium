@@ -219,7 +219,30 @@
 
                                 <h:outputLabel value="Cédula:"/>
                                 <h:inputText id="cedula" value="#{compraBean.cedula}" styleClass="input-text"/>
+
+                                <h:outputLabel value="Edad:"/>
+                                <h:inputText id="edad" value="#{compraBean.edad}" styleClass="input-text" size="3"/>
+
+                                <h:outputLabel value="Pago:"/>
+                                <h:panelGroup>
+                                    <h:selectOneRadio id="opcionPago" value="#{compraBean.opcionPago}">
+                                        <f:selectItem itemValue="efectivo" itemLabel="Efectivo"/>
+                                        <f:selectItem itemValue="credito" itemLabel="Crédito Directo"/>
+                                        <f:ajax render="formCarrito:totales"/>
+                                    </h:selectOneRadio>
+                                </h:panelGroup>
                             </h:panelGrid>
+
+                            <h:panelGroup id="datosCredito" layout="block"
+                                          rendered="#{compraBean.opcionPago eq 'credito'}">
+                                <h:panelGrid columns="2" columnClasses="label,field">
+                                    <h:outputLabel value="Plazo (meses):"/>
+                                    <h:selectOneMenu id="plazo" value="#{compraBean.plazo}">
+                                        <f:selectItem itemValue="#{null}" itemLabel="-- Seleccione --"/>
+                                        <f:selectItems value="#{compraBean.plazosDisponibles}"/>
+                                    </h:selectOneMenu>
+                                </h:panelGrid>
+                            </h:panelGroup>
                         </div>
                         
                         <h:commandButton value="✓ CONFIRMAR COMPRA" 

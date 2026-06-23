@@ -18,6 +18,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *     &lt;restriction base="{http://www.w3.org/2001/XMLSchema}anyType"&gt;
  *       &lt;sequence&gt;
  *         &lt;element name="codigoLocalidad" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="idLocalidad" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *         &lt;element name="disponibilidad" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *         &lt;element name="precio" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
@@ -66,10 +67,26 @@ public class LocalidadPartido {
         this.codigoLocalidad = value;
     }
 
+    /**
+     * Obtiene el valor de la propiedad idLocalidad.
+     * 
+     * @return
+     *     possible object is
+     *     {@link Integer }
+     *     
+     */
     public Integer getIdLocalidad() {
         return idLocalidad;
     }
 
+    /**
+     * Define el valor de la propiedad idLocalidad.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link Integer }
+     *     
+     */
     public void setIdLocalidad(Integer value) {
         this.idLocalidad = value;
     }

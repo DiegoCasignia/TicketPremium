@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Localidad {
     private Integer idLocalidad;
+    private Integer idEstadio;
     private String nombre;
     private Integer capacidad;
     private List<Asiento> asientos;
@@ -13,6 +14,8 @@ public class Localidad {
 
     public Integer getIdLocalidad() { return idLocalidad; }
     public void setIdLocalidad(Integer idLocalidad) { this.idLocalidad = idLocalidad; }
+    public Integer getIdEstadio() { return idEstadio; }
+    public void setIdEstadio(Integer idEstadio) { this.idEstadio = idEstadio; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
     public Integer getCapacidad() { return capacidad; }

@@ -19,6 +19,9 @@ public class CompraRequest implements Serializable {
     private String nombre;
     private String telefono;
     private String cedula;
+    private String opcionPago;
+    private Integer plazo;
+    private Integer edad;
     
     public CompraRequest() {
         this.detalles = new ArrayList<>();
@@ -66,7 +69,31 @@ public class CompraRequest implements Serializable {
     public void setCedula(String cedula) {
         this.cedula = cedula;
     }
-    
+
+    public String getOpcionPago() {
+        return opcionPago;
+    }
+
+    public void setOpcionPago(String opcionPago) {
+        this.opcionPago = opcionPago;
+    }
+
+    public Integer getPlazo() {
+        return plazo;
+    }
+
+    public void setPlazo(Integer plazo) {
+        this.plazo = plazo;
+    }
+
+    public Integer getEdad() {
+        return edad;
+    }
+
+    public void setEdad(Integer edad) {
+        this.edad = edad;
+    }
+
     /**
      * Clase interna para detalle de compra
      */

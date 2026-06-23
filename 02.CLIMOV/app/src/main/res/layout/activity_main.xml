@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="30dp"
+    android:background="#f5f5f5">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🎫 TICKETPREMIUM"
+        android:textSize="28sp"
+        android:textColor="#1a237e"
+        android:textStyle="bold"
+        android:layout_marginBottom="10dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Venta de Boletos Deportivos"
+        android:textSize="14sp"
+        android:textColor="#666"
+        android:layout_marginBottom="50dp"/>
+
+    <Button
+        android:id="@+id/btnPartidos"
+        android:layout_width="250dp"
+        android:layout_height="60dp"
+        android:text="🏟️ Ver Partidos Disponibles"
+        android:textSize="16sp"
+        android:backgroundTint="#1a237e"
+        android:layout_marginBottom="20dp"/>
+
+    <Button
+        android:id="@+id/btnReporte"
+        android:layout_width="250dp"
+        android:layout_height="60dp"
+        android:text="📊 Reporte de Ventas"
+        android:textSize="16sp"
+        android:backgroundTint="#546e7a"/>
+
+</LinearLayout>

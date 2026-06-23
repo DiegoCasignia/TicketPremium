@@ -271,10 +271,42 @@ body {
 
 .datos-usuario {
     margin-top: 15px;
-    padding: 15px;
-    background: #e3f2fd;
-    border-radius: 8px;
-    border: 1px solid #90caf9;
+    padding: 12px;
+    background: #f9fbe7;
+    border-radius: 6px;
+    border: 1px solid #cddc39;
+}
+
+.datos-usuario .label {
+    font-weight: bold;
+    white-space: nowrap;
+    vertical-align: top;
+    padding-top: 8px;
+}
+
+.datos-usuario .field {
+    padding: 4px 0;
+}
+
+.datos-usuario input[type="text"],
+.datos-usuario input[type="number"] {
+    padding: 6px 8px;
+    border: 1px solid #bdbdbd;
+    border-radius: 4px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.factura-info-pago {
+    margin-top: 15px;
+    padding: 10px 15px;
+    background: #e8f5e9;
+    border-radius: 6px;
+    border: 1px solid #a5d6a7;
+}
+
+.factura-info-pago p {
+    margin: 4px 0;
 }
 
 .datos-usuario .label {

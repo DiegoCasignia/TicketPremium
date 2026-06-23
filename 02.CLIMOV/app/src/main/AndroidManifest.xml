@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="TicketPremium"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TicketPremium"
+        android:usesCleartextTraffic="true">
+        <!-- Pantalla de inicio (Main) -->
+        <activity
+            android:name="com.monster.vista.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Lista de partidos -->
+        <activity
+            android:name="com.monster.vista.PartidosActivity"
+            android:label="Partidos Disponibles"
+            android:parentActivityName="com.monster.vista.MainActivity" />
+
+        <!-- Compra de boletos -->
+        <activity
+            android:name="com.monster.vista.CompraActivity"
+            android:label="Comprar Boletos"
+            android:parentActivityName="com.monster.vista.PartidosActivity" />
+
+        <!-- Factura -->
+        <activity
+            android:name="com.monster.vista.FacturaActivity"
+            android:label="Factura"
+            android:parentActivityName="com.monster.vista.CompraActivity" />
+
+        <!-- Reporte de ventas -->
+        <activity
+            android:name="com.monster.vista.ReporteActivity"
+            android:label="Reporte de Ventas"
+            android:parentActivityName="com.monster.vista.MainActivity" />
+
+    </application>
+
+</manifest>

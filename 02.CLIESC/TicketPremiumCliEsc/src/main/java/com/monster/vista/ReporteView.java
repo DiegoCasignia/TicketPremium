@@ -15,6 +15,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import java.math.BigDecimal;
+import javafx.scene.control.Alert.AlertType;
 
 /**
  * Vista de reporte de ventas.
@@ -26,6 +27,7 @@ public class ReporteView extends BorderPane {
     private Text lblPartido;
     private Text lblFecha;
     private TableView<ReporteVentas.ResumenLocalidad> tablaResumen;
+    private TableView<ReporteVentas.DetalleVenta> tablaDetalle;
     private Text lblTotalVendidos;
     private Text lblTotalRecaudado;
     
@@ -116,9 +118,51 @@ public class ReporteView extends BorderPane {
         
         boxTotales.getChildren().addAll(boxVendidos, boxRecaudado);
         
+        // Tabla detalle de ventas (por comprador)
+        Text lblDetalle = new Text("Detalle de Ventas por Comprador");
+        lblDetalle.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        
+        tablaDetalle = new TableView<>();
+        tablaDetalle.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tablaDetalle.setPrefHeight(200);
+        
+        TableColumn<ReporteVentas.DetalleVenta, String> colDvNombre = 
+            new TableColumn<>("Nombre");
+        colDvNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        
+        TableColumn<ReporteVentas.DetalleVenta, String> colDvTelefono = 
+            new TableColumn<>("Teléfono");
+        colDvTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
+        
+        TableColumn<ReporteVentas.DetalleVenta, String> colDvCedula = 
+            new TableColumn<>("Cédula");
+        colDvCedula.setCellValueFactory(new PropertyValueFactory<>("cedula"));
+        
+        TableColumn<ReporteVentas.DetalleVenta, String> colDvLocalidad = 
+            new TableColumn<>("Localidad");
+        colDvLocalidad.setCellValueFactory(new PropertyValueFactory<>("localidad"));
+        
+        TableColumn<ReporteVentas.DetalleVenta, Integer> colDvCantidad = 
+            new TableColumn<>("Cant.");
+        colDvCantidad.setCellValueFactory(new PropertyValueFactory<>("cantidad"));
+        colDvCantidad.setStyle("-fx-alignment: CENTER;");
+        
+        TableColumn<ReporteVentas.DetalleVenta, String> colDvAsientos = 
+            new TableColumn<>("Asientos");
+        colDvAsientos.setCellValueFactory(new PropertyValueFactory<>("asientos"));
+        colDvAsientos.setStyle("-fx-alignment: CENTER;");
+        
+        TableColumn<ReporteVentas.DetalleVenta, BigDecimal> colDvSubtotal = 
+            new TableColumn<>("Subtotal");
+        colDvSubtotal.setCellValueFactory(new PropertyValueFactory<>("subtotal"));
+        colDvSubtotal.setStyle("-fx-alignment: CENTER-RIGHT;");
+        
+        tablaDetalle.getColumns().addAll(colDvNombre, colDvTelefono, colDvCedula,
+            colDvLocalidad, colDvCantidad, colDvAsientos, colDvSubtotal);
+        
         // Agregar todo
         contenido.getChildren().addAll(titulo, boxSeleccion, gridInfo, 
-            tablaResumen, boxTotales);
+            tablaResumen, boxTotales, lblDetalle, tablaDetalle);
         setCenter(contenido);
     }
     
@@ -136,8 +180,19 @@ public class ReporteView extends BorderPane {
                     tablaResumen.getItems().addAll(reporte.getResumenLocalidades());
                 }
                 
+                tablaDetalle.getItems().clear();
+                if (reporte.getDetalleVentas() != null) {
+                    tablaDetalle.getItems().addAll(reporte.getDetalleVentas());
+                }
+                
                 lblTotalVendidos.setText(String.valueOf(reporte.getTotalVendidos()));
                 lblTotalRecaudado.setText(String.format("$%.2f", reporte.getTotalRecaudado()));
+            } else {
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Reporte");
+                alert.setHeaderText("No se pudo generar el reporte");
+                alert.setContentText("Verifique que el código del partido sea correcto.");
+                alert.showAndWait();
             }
         } catch (NumberFormatException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);

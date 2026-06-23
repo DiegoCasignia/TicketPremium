@@ -26,8 +26,8 @@ public class CompraDAO {
     private static final Logger LOGGER = Logger.getLogger(CompraDAO.class.getName());
     
     private static final String SQL_INSERT_COMPRA = 
-        "INSERT INTO COMPRA (fecha_compra, subtotal, iva, total, estado, nombre, telefono, cedula) " +
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        "INSERT INTO COMPRA (fecha_compra, subtotal, iva, total, estado, nombre, telefono, cedula, opcion_pago, plazo) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     
     private static final String SQL_SELECT_VENTAS_POR_PARTIDO = 
         "SELECT dc.codigo_localidad, SUM(dc.cantidad) as total_vendidos, " +
@@ -72,6 +72,12 @@ public class CompraDAO {
                 stmt.setString(6, compra.getNombre());
                 stmt.setString(7, compra.getTelefono());
                 stmt.setString(8, compra.getCedula());
+                stmt.setString(9, compra.getOpcionPago() != null ? compra.getOpcionPago() : "efectivo");
+                if (compra.getPlazo() != null) {
+                    stmt.setInt(10, compra.getPlazo());
+                } else {
+                    stmt.setNull(10, java.sql.Types.INTEGER);
+                }
                 
                 stmt.executeUpdate();
                 

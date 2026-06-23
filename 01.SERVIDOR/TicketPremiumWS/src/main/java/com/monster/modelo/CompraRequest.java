@@ -13,11 +13,13 @@ package com.monster.modelo;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 @XmlRootElement
-@XmlType(propOrder = {"codigoPartido", "detalles", "nombre", "telefono", "cedula"})
+@XmlType(propOrder = {"codigoPartido", "detalles", "nombre", "telefono", "cedula",
+                       "opcionPago", "plazo", "edad"})
 public class CompraRequest implements Serializable {
     
     private Integer codigoPartido;
@@ -25,6 +27,9 @@ public class CompraRequest implements Serializable {
     private String nombre;
     private String telefono;
     private String cedula;
+    private String opcionPago;
+    private Integer plazo;
+    private Integer edad;
     
     public CompraRequest() {
         this.detalles = new ArrayList<>();
@@ -73,6 +78,30 @@ public class CompraRequest implements Serializable {
         this.cedula = cedula;
     }
     
+    public String getOpcionPago() {
+        return opcionPago;
+    }
+
+    public void setOpcionPago(String opcionPago) {
+        this.opcionPago = opcionPago;
+    }
+
+    public Integer getPlazo() {
+        return plazo;
+    }
+
+    public void setPlazo(Integer plazo) {
+        this.plazo = plazo;
+    }
+
+    public Integer getEdad() {
+        return edad;
+    }
+
+    public void setEdad(Integer edad) {
+        this.edad = edad;
+    }
+
     /**
      * Clase interna para los detalles de la solicitud de compra
      */

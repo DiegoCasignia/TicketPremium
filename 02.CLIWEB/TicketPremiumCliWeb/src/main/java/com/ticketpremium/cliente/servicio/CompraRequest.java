@@ -24,6 +24,9 @@ import jakarta.xml.bind.annotation.XmlType;
  *         &lt;element name="nombre" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="telefono" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="cedula" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="opcionPago" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="plazo" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
+ *         &lt;element name="edad" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -38,7 +41,10 @@ import jakarta.xml.bind.annotation.XmlType;
     "detalles",
     "nombre",
     "telefono",
-    "cedula"
+    "cedula",
+    "opcionPago",
+    "plazo",
+    "edad"
 })
 public class CompraRequest {
 
@@ -48,6 +54,9 @@ public class CompraRequest {
     protected String nombre;
     protected String telefono;
     protected String cedula;
+    protected String opcionPago;
+    protected Integer plazo;
+    protected Integer edad;
 
     /**
      * Obtiene el valor de la propiedad codigoPartido.
@@ -172,6 +181,78 @@ public class CompraRequest {
      */
     public void setCedula(String value) {
         this.cedula = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad opcionPago.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getOpcionPago() {
+        return opcionPago;
+    }
+
+    /**
+     * Define el valor de la propiedad opcionPago.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setOpcionPago(String value) {
+        this.opcionPago = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad plazo.
+     * 
+     * @return
+     *     possible object is
+     *     {@link Integer }
+     *     
+     */
+    public Integer getPlazo() {
+        return plazo;
+    }
+
+    /**
+     * Define el valor de la propiedad plazo.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link Integer }
+     *     
+     */
+    public void setPlazo(Integer value) {
+        this.plazo = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad edad.
+     * 
+     * @return
+     *     possible object is
+     *     {@link Integer }
+     *     
+     */
+    public Integer getEdad() {
+        return edad;
+    }
+
+    /**
+     * Define el valor de la propiedad edad.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link Integer }
+     *     
+     */
+    public void setEdad(Integer value) {
+        this.edad = value;
     }
 
 }

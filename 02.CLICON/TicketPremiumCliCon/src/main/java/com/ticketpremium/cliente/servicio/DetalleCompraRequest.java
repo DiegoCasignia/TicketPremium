@@ -18,6 +18,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *       &lt;sequence&gt;
  *         &lt;element name="codigoLocalidad" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="cantidad" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
+ *         &lt;element name="asientos" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -29,12 +30,14 @@ import jakarta.xml.bind.annotation.XmlType;
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "detalleCompraRequest", propOrder = {
     "codigoLocalidad",
-    "cantidad"
+    "cantidad",
+    "asientos"
 })
 public class DetalleCompraRequest {
 
     protected String codigoLocalidad;
     protected Integer cantidad;
+    protected String asientos;
 
     /**
      * Obtiene el valor de la propiedad codigoLocalidad.
@@ -82,6 +85,30 @@ public class DetalleCompraRequest {
      */
     public void setCantidad(Integer value) {
         this.cantidad = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad asientos.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getAsientos() {
+        return asientos;
+    }
+
+    /**
+     * Define el valor de la propiedad asientos.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setAsientos(String value) {
+        this.asientos = value;
     }
 
 }

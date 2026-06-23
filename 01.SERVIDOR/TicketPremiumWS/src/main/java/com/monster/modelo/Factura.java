@@ -14,7 +14,8 @@ import java.util.List;
 
 @XmlRootElement
 @XmlType(propOrder = {"numeroFactura", "fechaEmision", "partido", 
-                      "detallesFactura", "subtotal", "iva", "total"})
+                      "detallesFactura", "subtotal", "iva", "total",
+                      "opcionPago", "plazo", "tablaAmortizacion"})
 public class Factura implements Serializable {
     
     private String numeroFactura;
@@ -24,6 +25,9 @@ public class Factura implements Serializable {
     private BigDecimal subtotal;
     private BigDecimal iva;
     private BigDecimal total;
+    private String opcionPago;
+    private Integer plazo;
+    private List<Amortizacion> tablaAmortizacion;
     
     private static final DateTimeFormatter FORMATTER = 
         DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
@@ -39,6 +43,8 @@ public class Factura implements Serializable {
         factura.setSubtotal(compra.getSubtotal());
         factura.setIva(compra.getIva());
         factura.setTotal(compra.getTotal());
+        factura.setOpcionPago(compra.getOpcionPago());
+        factura.setPlazo(compra.getPlazo());
         
         // Convertir detalles
         List<DetalleFactura> detallesFact = new java.util.ArrayList<>();
@@ -112,7 +118,31 @@ public class Factura implements Serializable {
     public void setTotal(BigDecimal total) {
         this.total = total;
     }
-    
+
+    public String getOpcionPago() {
+        return opcionPago;
+    }
+
+    public void setOpcionPago(String opcionPago) {
+        this.opcionPago = opcionPago;
+    }
+
+    public Integer getPlazo() {
+        return plazo;
+    }
+
+    public void setPlazo(Integer plazo) {
+        this.plazo = plazo;
+    }
+
+    public List<Amortizacion> getTablaAmortizacion() {
+        return tablaAmortizacion;
+    }
+
+    public void setTablaAmortizacion(List<Amortizacion> tablaAmortizacion) {
+        this.tablaAmortizacion = tablaAmortizacion;
+    }
+
     /**
      * Clase interna para detalle de factura
      */

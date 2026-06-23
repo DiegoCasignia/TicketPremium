@@ -4,7 +4,6 @@ import com.monster.modelo.*;
 import jakarta.xml.ws.BindingProvider;
 import jakarta.xml.ws.Dispatch;
 import jakarta.xml.ws.Service;
-import jakarta.xml.ws.soap.SOAPBinding;
 import jakarta.xml.soap.MessageFactory;
 import jakarta.xml.soap.SOAPBody;
 import jakarta.xml.soap.SOAPEnvelope;
@@ -38,8 +37,9 @@ public class TicketPremiumCrudClient {
             QName serviceQName = new QName(NAMESPACE, SERVICE_NAME);
             QName portQName = new QName(NAMESPACE, PORT_NAME);
             Service service = Service.create(wsdl, serviceQName);
-            service.addPort(portQName, SOAPBinding.SOAP11HTTP_BINDING, ENDPOINT);
             this.dispatch = service.createDispatch(portQName, jakarta.xml.soap.SOAPMessage.class, Service.Mode.MESSAGE);
+            ((BindingProvider) dispatch).getRequestContext().put(
+                BindingProvider.ENDPOINT_ADDRESS_PROPERTY, ENDPOINT);
             LOGGER.info("TicketPremiumCrudClient inicializado");
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Error al inicializar TicketPremiumCrudClient", e);
@@ -284,9 +284,10 @@ public class TicketPremiumCrudClient {
             SOAPPart sp = msg.getSOAPPart();
             SOAPEnvelope env = sp.getEnvelope();
             SOAPBody body = env.getBody();
+            javax.xml.parsers.DocumentBuilderFactory dbf = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+            dbf.setNamespaceAware(true);
             body.addDocument(
-                javax.xml.parsers.DocumentBuilderFactory.newInstance()
-                    .newDocumentBuilder()
+                dbf.newDocumentBuilder()
                     .parse(new ByteArrayInputStream(bodyContent.getBytes("UTF-8")))
             );
             msg.saveChanges();

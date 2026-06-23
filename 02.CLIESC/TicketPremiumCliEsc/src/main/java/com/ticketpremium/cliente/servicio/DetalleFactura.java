@@ -19,6 +19,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *       &lt;sequence&gt;
  *         &lt;element name="localidad" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="cantidad" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
+ *         &lt;element name="asientos" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="precioUnitario" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
  *         &lt;element name="subtotal" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
@@ -33,6 +34,7 @@ import jakarta.xml.bind.annotation.XmlType;
 @XmlType(name = "detalleFactura", propOrder = {
     "localidad",
     "cantidad",
+    "asientos",
     "precioUnitario",
     "subtotal"
 })
@@ -40,6 +42,7 @@ public class DetalleFactura {
 
     protected String localidad;
     protected Integer cantidad;
+    protected String asientos;
     protected BigDecimal precioUnitario;
     protected BigDecimal subtotal;
 
@@ -89,6 +92,30 @@ public class DetalleFactura {
      */
     public void setCantidad(Integer value) {
         this.cantidad = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad asientos.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getAsientos() {
+        return asientos;
+    }
+
+    /**
+     * Define el valor de la propiedad asientos.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setAsientos(String value) {
+        this.asientos = value;
     }
 
     /**

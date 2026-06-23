@@ -21,6 +21,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *         &lt;element name="equipoVisitante" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="fechaFormateada" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *         &lt;element name="lugar" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
+ *         &lt;element name="idEstadio" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -167,10 +168,26 @@ public class PartidoFutbol {
         this.lugar = value;
     }
 
+    /**
+     * Obtiene el valor de la propiedad idEstadio.
+     * 
+     * @return
+     *     possible object is
+     *     {@link Integer }
+     *     
+     */
     public Integer getIdEstadio() {
         return idEstadio;
     }
 
+    /**
+     * Define el valor de la propiedad idEstadio.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link Integer }
+     *     
+     */
     public void setIdEstadio(Integer value) {
         this.idEstadio = value;
     }

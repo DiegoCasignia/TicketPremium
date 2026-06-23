@@ -21,6 +21,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *         &lt;element name="cantidad" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/&gt;
  *         &lt;element name="precioUnitario" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
  *         &lt;element name="subtotalLinea" type="{http://www.w3.org/2001/XMLSchema}decimal" minOccurs="0"/&gt;
+ *         &lt;element name="asientos" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/&gt;
  *       &lt;/sequence&gt;
  *     &lt;/restriction&gt;
  *   &lt;/complexContent&gt;
@@ -34,7 +35,8 @@ import jakarta.xml.bind.annotation.XmlType;
     "codigoLocalidad",
     "cantidad",
     "precioUnitario",
-    "subtotalLinea"
+    "subtotalLinea",
+    "asientos"
 })
 public class DetalleCompra {
 
@@ -42,6 +44,7 @@ public class DetalleCompra {
     protected Integer cantidad;
     protected BigDecimal precioUnitario;
     protected BigDecimal subtotalLinea;
+    protected String asientos;
 
     /**
      * Obtiene el valor de la propiedad codigoLocalidad.
@@ -137,6 +140,30 @@ public class DetalleCompra {
      */
     public void setSubtotalLinea(BigDecimal value) {
         this.subtotalLinea = value;
+    }
+
+    /**
+     * Obtiene el valor de la propiedad asientos.
+     * 
+     * @return
+     *     possible object is
+     *     {@link String }
+     *     
+     */
+    public String getAsientos() {
+        return asientos;
+    }
+
+    /**
+     * Define el valor de la propiedad asientos.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link String }
+     *     
+     */
+    public void setAsientos(String value) {
+        this.asientos = value;
     }
 
 }

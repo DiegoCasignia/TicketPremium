@@ -528,6 +528,28 @@ public class ConsolaView {
         System.out.printf(" TOTAL VENDIDOS:    %12d %n", reporte.getTotalVendidos());
         System.out.printf(" TOTAL RECAUDADO:   $%12.2f %n", reporte.getTotalRecaudado());
         System.out.println("================================================");
+        
+        // Detalle por comprador
+        if (reporte.getDetalleVentas() != null && !reporte.getDetalleVentas().isEmpty()) {
+            System.out.println("\n" + CYAN);
+            System.out.println("================================================");
+            System.out.println("        DETALLE DE VENTAS POR COMPRADOR        ");
+            System.out.println("================================================");
+            System.out.println(" Nombre              | Teléfono    | Cédula      | Localidad | Cant | Asientos  | Subtotal");
+            System.out.println("=====================+=============+=============+===========+======+===========+==========");
+            for (ReporteVentas.DetalleVenta dv : reporte.getDetalleVentas()) {
+                System.out.printf(" %-18s | %-11s | %-11s | %-9s | %4d | %-9s | $%6.2f %n",
+                    acortarTexto(dv.getNombre(), 18),
+                    dv.getTelefono() != null ? dv.getTelefono() : "-",
+                    dv.getCedula() != null ? dv.getCedula() : "-",
+                    dv.getLocalidad(),
+                    dv.getCantidad() != null ? dv.getCantidad() : 0,
+                    dv.getAsientos() != null ? dv.getAsientos() : "-",
+                    dv.getSubtotal() != null ? dv.getSubtotal() : BigDecimal.ZERO);
+            }
+            System.out.println("================================================");
+        }
+        
         System.out.println(RESET);
     }
 

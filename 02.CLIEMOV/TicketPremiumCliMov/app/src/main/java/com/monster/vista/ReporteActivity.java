@@ -67,6 +67,20 @@ public class ReporteActivity extends AppCompatActivity {
         sb.append(String.format("TOTAL VENDIDOS:    %8d\n", reporte.getTotalVendidos()));
         sb.append(String.format("TOTAL RECAUDADO:   $%8.2f\n", reporte.getTotalRecaudado()));
         
+        sb.append("\n\nDETALLE DE VENTAS POR COMPRADOR\n");
+        sb.append("═══════════════════════════════════\n\n");
+        sb.append(String.format("%-16s %-12s %-10s %-12s %5s %-8s %10s\n",
+            "Nombre", "Telefono", "Cedula", "Localidad", "Cant.", "Asientos", "Subtotal"));
+        sb.append("─────────────────────────────────────────────────────────────────────\n");
+        
+        for (ReporteVentas.DetalleVenta dv : reporte.getDetalleVentas()) {
+            sb.append(String.format("%-16s %-12s %-10s %-12s %5d %-8s $%8.2f\n",
+                dv.getNombre(), dv.getTelefono(), dv.getCedula(),
+                dv.getLocalidad(), dv.getCantidad(), dv.getAsientos(), dv.getSubtotal()));
+        }
+        
+        sb.append("─────────────────────────────────────────────────────────────────────\n");
+        
         tvResultado.setText(sb.toString());
     }
 }
